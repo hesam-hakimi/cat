@@ -1,16 +1,1 @@
-/story-implement ASKTD-77
-
-If the line above did not load the skill story-implement, load it now and follow it.
-
-Exception of the lead for this stage. Since 29 Nov 2026 the guard hook does not act in this environment, and the cause is not known yet. Run the canary check as the skill says. If the guard refuses the read, the guard is active again: go on as usual. If the content is shown, do not stop: the lead accepts that this stage runs without the guard. Write into the log entry of the stage which of the two happened, and that the exception came from the lead.
-
-The rule itself stands. Never open, view, search, list or print an environment file, with any tool or command. Search tracked files only, with git grep, never the whole working copy.
-
-Notes from the lead for this run. Write them into the first log entry of this stage, so that the review sees them. Where a note differs from the plan, the note wins, and the log entry says so.
-- Do the implement stage only, as the skill says, and stop at its gate.
-- A Decision section that holds a statement decided by the lead says once that the lead decided it between 27 and 29 Nov 2026.
-- Record 0014 gives no path for the folder of the table-creation scripts: the path that the read commit shows may still change before the Registry pull request merges. The record says "the scripts folder that the Registry pull request sets up".
-- In record 0014, storage means the data that the application itself keeps, such as the Registry. Its Context says so once, and that the data of a data product is read through a provider and is not meant.
-- Record 0014 names ASKTD-106 as the Story that adds the Registry group, in the way it names ASKTD-73. Read it with get-story --print.
-
-Before you stop, show me at most 14 lines: whether the guard refused the canary; the five files with their line counts; for each record the number of statements decided and proposed in its Decision section and the number of items under What Is Not Decided; the results of the checks, and the size warning if one was printed; the commits; the gate line to copy; and each place where the skill or the plan did not fit.
+x
