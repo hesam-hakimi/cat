@@ -1,26 +1,33 @@
-/story-review ASKTD-77
+/story-pr ASKTD-77
 
-If the line above did not load the skill story-review, load it now and follow it.
-
-Before anything else: the records were written with a model of the GPT family, and the review needs a model of another family. Say in one line which model this session runs on, and which model the subagent runs on if the skill hands the review to one, as far as you can tell. If the review would be done by a model of the GPT family, stop there.
+If the line above did not load the skill story-pr, load it now and follow it.
 
 Canary check and guard. Read the canary file once with your file tool, as the skill says: it holds invented content and is the one exception to the rule on environment files. If the guard refuses the read, go on as usual. If the content is shown, do not stop: since 29 Nov 2026 the guard has not acted in every session, the cause is not known yet, and the lead accepts that this stage runs without it. Write into the log entry which of the two happened.
 
 Apart from the canary: never open, view, search, list or print an environment file, with any tool or command. Search tracked files only, with git grep, never the whole working copy.
 
-This is a new review after a correction. The review of 30 Nov 2026 in review.md ended with FAIL on Finding 1. It was done with a model of another family than the records, and it counts. The Story then went back to the implement stage: two runs changed record 0014 and one row of record 0016, and a second test followed. Replace review.md with a review of the Story as it stands now, complete in itself, and say in your log entry that it replaces that review after the correction.
+This stage writes to GitHub and to Jira from my account, so it runs in parts. Until I answer "go" in this chat, push nothing and write nothing to GitHub or to Jira, also no comment for a blocked stage: read calls and dry runs only.
 
 Notes from the lead for this run. Write them into the log entry of this stage, in short. Where a note differs from the skill, the note wins, and the log entry says so.
-1. Do the review stage only, and stop at its gate.
-2. The change under review is the difference between HEAD and its merge base with the branch that scope.json names as base_branch. That branch is not the default branch: it holds the Story workflow, and the files of the workflow are not part of this review.
-3. This Story changes documents only: four decision records and the index. Where an item of the checklist is about code or tests, write "not applicable" with one reason; that is no finding. DW-1 is work of persons after the pull request is opened; that it is open is no finding either.
-4. For a record that git diff shows as unchanged since the commit that the review of 30 Nov 2026 names as reviewed, you may keep the results of that review, except for the check of note 8. Write a kept result out again and mark it as kept. Read record 0014 in full again, and in record 0016 the changed row and the statements on the sheet import.
-5. Say whether Finding 1 of that review is resolved, and by which sentences.
-6. In place of the tests, trace the Story to the records, as that review did: every part of the four items under "What to deliver" in story.md, with the sentence of its record that answers it, as a table in review.md. A part that no sentence answers, and that What Is Not Decided does not list, is a finding.
-7. Read with get-story --print the Stories that record 0014 lists as directly unblocked, and ASKTD-73, ASKTD-82 and ASKTD-83, which its statement on the save path names. A finding is every place where the record and the text of such a Story disagree, and every answer that such a Story waits for and that the record neither gives nor lists under What Is Not Decided.
-8. The records now hold seven statements that begin with "Decided by the lead:". They are given. Check the words of the six earlier ones against plan.md and against the notes of the lead in the log, which win where they differ from the plan, and the words of the seventh against the last implement entry of the log, which quotes it. Check that no other sentence of the four records contradicts one of the seven. Everything else in the records is a draft, and you judge it: is it clear, does it follow from the code and the earlier records that it cites, and can the two AI engineers and the data engineer decide on it as it stands.
-9. The entries of the log are claims to check, not evidence.
-10. Verification: not with --all. Run only the checks that cover the changed paths, and write no evidence file. When you stop, git status --short prints nothing.
-11. review.md is posted to the pull request. It holds no URL, no e-mail address, no name of a person, an organisation or a host, and no handle that begins with @. The words "VERDICT:" and "Reviewed commit:" stand only in its first two lines.
+1. Do the pull request stage only.
+2. The base. The pull request of this Story belongs on the branch that scope.json names as base_branch, not on the default branch: the Story workflow is not on the default branch yet, and only on that base does the pull request show the change of this Story alone. Find out from the --help and the code of pr-create which base it uses. Change no script. If it can only use the default branch, pr-create is not run for this Story: after "go" you push the branch and stop, I open the draft pull request by hand on the right base, and when I answer "created" you go on with the other writes.
+3. Verification as in the test stage: with --key and --scope, not --all.
+4. The description begins with a section "For the reviewers", before the sections of the template. It is posted from my account: write it in the first person, as the lead, in plain words, in at most 12 lines.
+   - What to read: the four decision records. The files under docs/work/ASKTD-77 are the work record of the agents and need no review.
+   - How to read them: a statement that begins with "Decided by the lead:" is a decision of mine, taken between 27 and 30 Nov 2026. A statement that begins with "Proposed:" is a draft, and I want to hear where a reviewer disagrees. "What Is Not Decided" lists the questions that are open.
+   - Who reviews: both AI engineers and the data engineer. I decide after their review, and the records have to be merged before Sprint 2 planning.
+   - This pull request is based on the branch of the Story workflow and must not be merged before the pull request of that branch.
+   Name roles only, never a person.
+5. Where the description says how the change was verified, it says plainly that no automated check covers these documents, and what the test stage and the review did in its place.
+6. One log entry of at most 30 lines for the stage.
 
-Before you stop, show me at most 20 lines: the line on the model; whether the guard refused the canary; the verdict and the reviewed commit; whether Finding 1 is resolved; every finding in one line, with its severity, its record and its line; the results that you kept; the commits; and the gate line to copy.
+Part 1, before "go". Do everything of the stage that stays inside this working copy, commit it, and run each write to GitHub and to Jira as a dry run. Then show me the section "For the reviewers" in full, and at most 16 lines more:
+- whether the guard refused the canary; the results of the gate check, the scope check and the verification;
+- the title of the pull request, and what note 2 found;
+- the first line that review-post would write, and the length of the review file;
+- the state that status-set would set, and on which commit;
+- the Jira transition that was found, and every field of the comment;
+- anything that a dry run refused.
+Then stop and wait. If I answer with a change, make it, show me the changed part and wait again.
+
+Part 2, after "go". The writes in the order of the skill, each once. A write that fails is not repeated and not reached another way: show me its error category and stop. At the end show me at most 8 lines: the number of the pull request; the result of each write; the commits; the result of git status --short; and anything not done.
