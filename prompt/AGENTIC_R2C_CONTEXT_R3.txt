@@ -1,30 +1,49 @@
-/story-plan ASKTD-77
+For all three:
+- Create a new branch from main for each story. Do not branch from xxx's Registry PR (PR 23), and do not change the Registry code.
+- Keep each change small. Open one PR per story, with the Jira key in the title (ASKTD-104 needs no PR yet). Do not merge; I will review.
+- Move the story to In Progress when you start. Add a short Jira comment when you stop for the day.
+- If something is unclear, choose the simplest option that meets "Done when", write your choice in the Jira comment, and continue.
 
-If the line above did not load the skill story-plan, load it now and follow it.
+1. ASKTD-99 - Mock identity only in development
 
-Exception of the lead for this stage. Since 29 Nov 2026 the guard hook does not act in this environment, and the cause is not known yet. Run the canary check as the skill says. If the guard refuses the read, the guard is active again: go on as usual. If the content is shown, do not stop: the lead accepts that this stage runs without the guard. Write into the log entry of the stage which of the two happened, and that the exception came from the lead.
+What it is: To test access levels, the app can take the user and the groups from request headers instead of a real sign-in (mock identity, AUTH_MODE=mock). This must work only in development.
 
-The rule itself stands. Never open, view, search, list or print an environment file, with any tool or command. Search tracked files only, with git grep, never the whole working copy.
+How:
+1) Find where the app turns on mock identity and where it reads the environment name.
+2) Add a start-up check: if mock identity is on and the environment is not development, stop the app with a clear message, for example "Mock identity is allowed only in development (environment: X)".
+3) Also stop if the environment name is missing or unknown.
+4) Every environment other than development refuses it, including SpruceX.
+5) Tests: mock in development starts and access-level testing still works; mock in another environment fails; mock with no environment name fails; mock with an unknown environment name fails.
+6) Add a short note to the docs: what mock identity is for, and that it works only in development. If the runtime guide (docs/developer/runtime_configuration.md) is not on main yet, put the note in the current setup docs and say so in the PR.
 
-This run corrects the existing plan before its gate, for decisions that the lead took between 27 and 29 Nov 2026. It is not a new plan: change only what the notes below name in docs/work/ASKTD-77/plan.md, read again only what a note needs, add one plan entry to the log, commit, and stop at the gate.
+Done when: starting with mock identity outside development fails with a clear message, and in development we can still test access levels.
+Not in scope: the real sign-in and the access rules themselves.
 
-Notes from the lead:
-1. The statements decided by the lead are now these six, in these words. They replace the table of decided statements, and every other place of the plan follows them.
-   Record 0014:
-   - A central team maintains the Registry. Only the members of one configured group, the Registry group, can open the Registry workspace and call its API, to view and to edit. Every other user works with the Chat only. The separate groups for authoring, approval and publication stay as they are.
-   - The application creates no table. The table-creation scripts are kept in one folder of the repository; they serve the development sandbox only and are applied there by a person. A separate repository for database changes with Alembic migrations follows when the team moves to the development environment (ASKTD-98). Until then no Story adds a migration tool.
-   - Storage is SQL Server only, and the Registry is stored there. SQLite is not allowed; the SQLite code that remains in the application is removed by ASKTD-104.
-   - For now all work uses the dbo schema. A database or schema of its own for tests comes later (ASKTD-105).
-   - Metadata enters the Registry from the Excel export of Data Compass: table name, column name and business description come from the export, data type and key from the database. The schema of a table in each environment comes from a binding, never from the dataset name. The same file serves the import in SpruceX. A direct read from Data Compass comes later (ASKTD-93).
-   Record 0015:
-   - A Recipe is a record in the Registry. The recipes that are defined in the application code are legacy from the demo: the catalogue does not show them, no Story registers them, and they will be retired. No Story retires recipe code: the recipes in code are retired selectively, and only after one demo-backed deposit Recipe has been migrated, evaluated independently and its cutover accepted.
-2. Questions 1 and 5 are answered and leave the list: the folder of the scripts is the one that the Registry pull request sets up, and the Registry group decides access. Questions 2 and 4 keep only what the new statements leave open.
-3. ASKTD-73 was rewritten on 28 Nov 2026 and now describes the metadata import. Read it with get-story --print. Record 0014 agrees with it and names it.
-4. Fetch the head of the open Registry pull request (number 23). If it has moved since the read commit, read its decision records again at the new head, make that the read commit, and change in the plan what the new reading changes.
-5. The plan says in several places what the author of that pull request will do, and when. Remove these sentences: that work is tracked on the pull request, and it has changed since. Where the pull request, at the read commit, does not follow a decision yet, a record says only that, in one sentence.
-6. A record gives the read commit once, in full, in its Context, and says that every later mention of that pull request means that commit. Later citations do not repeat the hash. This replaces the rule that every citation names the commit.
-7. In a Decision section every statement begins with one of two labels: "Decided by the lead:" or "Proposed:". The section says once that the lead decided these statements between 27 and 29 Nov 2026.
-8. Record 0015 says in plain words, in its Context, what the recipes in the code are and where they come from, and what the one approved Recipe is. A reader who believes that the team has built no Recipe yet must understand this from the record alone.
-9. The readers are the two AI engineers, the data engineer and the lead. Each record is short: it says each thing once, names a file or a type instead of describing its code, and names roles only, never a person.
+2. ASKTD-101 - Pin the backend package versions
 
-Before you stop, show me at most 10 lines: whether the guard refused the canary; what changed in the plan, in short; whether the head of the Registry pull request has moved; anything in these notes that the code or an existing record contradicts; and the gate line to copy.
+What it is: A clean install of the backend gets different package versions from the ones CI uses. Because of that, two static-serving tests fail on a clean install (on main too), while CI is green.
+
+How:
+1) In the sandbox, create a fresh Python environment, install the backend the documented way, run the backend tests and confirm the two failures.
+2) Open the latest green CI run on main and copy the installed package versions from the install step log.
+3) Compare them with your clean install (pip freeze). Find the package that breaks the two tests. Start with the web framework packages that serve static files.
+4) Add a lock or constraints file with the working versions, and change the documented install command to use it.
+5) Then either fix the two tests, or keep the pin and explain why in one sentence, in the file and in the PR.
+6) If you cannot see the CI log, pin the versions of your clean install once the two tests pass, and say so in the PR.
+7) If the known-failures list of the Story workflow is already on main, remove these two tests from it. If it is not, write in the PR that they must be removed later.
+
+Done when: a clean install in the sandbox passes the backend tests without these two failures, and CI still passes.
+Not in scope: upgrading other packages, and the frontend packages.
+
+3. ASKTD-104 - Remove SQLite: step 1 only, no code changes yet
+
+What it is: Our architecture allows only SQL Server. The main branch still uses SQLite in some places. Santosh's PR removes it only from the Registry stores. This story will move everything else to SQL Server (dbo schema) and delete the SQLite code. For now, do only the inventory.
+
+How:
+1) On main, search the code, tests, scripts, configuration and dependency files for: sqlite, sqlite3, aiosqlite, sqlite://, .db and .sqlite. We already know of a Chat fallback tool, the configuration, migration and count scripts, provider and security tests, and some golden fixtures.
+2) For each place, write one row: file and function; what it does; who uses it (Chat, script or test only); whether the deployed app can reach it (yes / no / not sure); how it should move (a table on SQL Server dbo, a fake connection in tests, or delete it).
+3) Check exactly what the Chat fallback tool does with SQLite. Nobody has confirmed this yet.
+4) Post the table as a Jira comment, with a proposal to split the work into small PRs.
+5) Do not change any code. The code changes start after Santosh's PR is merged. Skip the Registry stores; his PR handles them.
+
+Rule for later database tests: tests on the real SQL Server use dbo, run inside a transaction and roll back (or delete only the rows they created), and never drop a table.
