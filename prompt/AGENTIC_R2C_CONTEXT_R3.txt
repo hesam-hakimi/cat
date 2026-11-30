@@ -1,28 +1,28 @@
-Read the AskTD delivery Stories from Jira and draw their dependencies as one diagram. Read only: write nothing to Jira.
+/story-plan ASKTD-77
 
-Limits
-- Use the existing Jira connection of this workspace, with read requests only. Never display a token, the Jira address, a full URL, a request header or a response body, and never open, view or list an environment file.
-- No person's name in any file or answer. For the owner of a Story, use the role on its "Owner" line.
-- Python standard library only; no install and no download. Write every file into a new folder asktd-deps/ beside your import ledger, outside the planning package.
+If the line above did not load the skill story-plan, load it now and follow it.
 
-1. Read every issue in project ASKTD with the label asktd-delivery: key, summary, status, priority, labels, the marker on the first line of the description, and the description. Leave out the issues with the label asktd-known-limitation and only count them.
+About the canary check of the skill: the guard's refusal of the canary file is the expected result and proves that the guard is active. Only a canary whose content is shown is a reason to stop.
 
-2. Find the dependencies in the section "Depends on." of each description.
-- A delivery Story is named there by its id (S1-04, S2-10, F-03 and so on), often with its key. Map ids to keys through the markers.
-- A planning Story is named by its title and key.
-- Everything else in that section is an outside prerequisite, for example a merge, a file, a decision, a person or a team. Give each one a short name, and merge the ones that mean the same.
-- Where the section says that the work can start before a dependency is met, mark that dependency as soft.
-- Also use Jira links of a blocking type, if there are any. A "Relates" link is not a dependency.
+This run corrects the existing plan before its gate, for decisions that the lead took between 27 and 29 Nov 2026. It is not a new plan: change only what the notes below name in docs/work/ASKTD-77/plan.md, read again only what a note needs, add one plan entry to the log, commit, and stop at the gate.
 
-3. Check for dependency cycles; for a Story in Sprint 1 or Sprint 2 that depends on a Story in a later column; and for Stories that depend on nothing, which can start now.
+Notes from the lead:
+1. The statements decided by the lead are now these six, in these words. They replace the table of decided statements, and every other place of the plan follows them.
+   Record 0014:
+   - A central team maintains the Registry. Only the members of one configured group, the Registry group, can open the Registry workspace and call its API, to view and to edit. Every other user works with the Chat only. The separate groups for authoring, approval and publication stay as they are.
+   - The application creates no table. The table-creation scripts are kept in one folder of the repository; they serve the development sandbox only and are applied there by a person. A separate repository for database changes with Alembic migrations follows when the team moves to the development environment (ASKTD-98). Until then no Story adds a migration tool.
+   - Storage is SQL Server only, and the Registry is stored there. SQLite is not allowed; the SQLite code that remains in the application is removed by ASKTD-104.
+   - For now all work uses the dbo schema. A database or schema of its own for tests comes later (ASKTD-105).
+   - Metadata enters the Registry from the Excel export of Data Compass: table name, column name and business description come from the export, data type and key from the database. The schema of a table in each environment comes from a binding, never from the dataset name. The same file serves the import in SpruceX. A direct read from Data Compass comes later (ASKTD-93).
+   Record 0015:
+   - A Recipe is a record in the Registry. The recipes that are defined in the application code are legacy from the demo: the catalogue does not show them, no Story registers them, and they will be retired. No Story retires recipe code: the recipes in code are retired selectively, and only after one demo-backed deposit Recipe has been migrated, evaluated independently and its cutover accepted.
+2. Questions 1 and 5 are answered and leave the list: the folder of the scripts is the one that the Registry pull request sets up, and the Registry group decides access. Questions 2 and 4 keep only what the new statements leave open.
+3. ASKTD-73 was rewritten on 28 Nov 2026 and now describes the metadata import. Read it with get-story --print. Record 0014 agrees with it and names it.
+4. Fetch the head of the open Registry pull request (number 23). If it has moved since the read commit, read its decision records again at the new head, make that the read commit, and change in the plan what the new reading changes.
+5. The plan says in several places what the author of that pull request will do, and when. Remove these sentences: that work is tracked on the pull request, and it has changed since. Where the pull request, at the read commit, does not follow a decision yet, a record says only that, in one sentence.
+6. A record gives the read commit once, in full, in its Context, and says that every later mention of that pull request means that commit. Later citations do not repeat the hash. This replaces the rule that every citation names the commit.
+7. In a Decision section every statement begins with one of two labels: "Decided by the lead:" or "Proposed:". The section says once that the lead decided these statements between 27 and 29 Nov 2026.
+8. Record 0015 says in plain words, in its Context, what the recipes in the code are and where they come from, and what the one approved Recipe is. A reader who believes that the team has built no Recipe yet must understand this from the record alone.
+9. The readers are the two AI engineers, the data engineer and the lead. Each record is short: it says each thing once, names a file or a type instead of describing its code, and names roles only, never a person.
 
-4. Draw the diagram as one self-contained HTML file with an inline SVG, asktd-deps/dependency-map.html, with no script, no external file and no network.
-- Columns from left to right: outside prerequisites and planning Stories; Sprint 1; Sprint 2; after the January demo; not placed. Take the column from the labels asktd-sprint1-candidate, asktd-sprint2-candidate, asktd-later-candidate and asktd-unscheduled.
-- One box for each Story: key, id, a short title, owner role and status. Fill by status: to do grey, in progress blue, done green. A thick border for priority High.
-- An arrow from each prerequisite to the Story that needs it: solid for a hard dependency, dashed for a soft one, red for a timing conflict of step 3.
-- In each column, put prerequisites above the Stories that need them, and keep crossing arrows to a minimum. Add a legend. The text must be readable on a normal screen without zooming.
-Also write asktd-deps/dependencies.md: one table row for each dependency (from, to, hard or soft, conflict yes or no), then the Mermaid source of the same graph.
-
-5. Open the HTML file in the default browser.
-
-Then show me, in at most 15 lines: the number of Stories read and left out; the number of dependencies; the Stories that can start now; each outside prerequisite with the number of Stories that wait for it; each timing conflict and each cycle in one line. Stop there.
+Before you stop, show me at most 10 lines: what changed in the plan, in short; whether the head of the Registry pull request has moved; anything in these notes that the code or an existing record contradicts; and the gate line to copy.
