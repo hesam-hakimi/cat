@@ -1,24 +1,23 @@
-/story-review ASKTD-77
+/story-implement ASKTD-77
 
-If the line above did not load the skill story-review, load it now and follow it.
+If the line above did not load the skill story-implement, load it now and follow it.
 
-Before anything else: the records were written with a model of the GPT family, and the review needs a model of another family. Say in one line which model this session runs on, and which model the subagent runs on if the skill hands the review to one, as far as you can tell. If the review would be done by a model of the GPT family, stop there.
-
-This is a second review. A review of 30 Nov 2026 is in review.md and in the log. It was done with a model of the same family as the records, so it does not count. Do not build on it: do your own review, replace review.md, and say in your log entry that this review replaces that one and why.
+Before anything else: say in one line which model this session runs on, as far as you can tell. The records are written with a model of the GPT family and reviewed with a model of another family. If this session does not run on a model of the GPT family, stop there.
 
 Canary check and guard. Read the canary file once with your file tool, as the skill says: it holds invented content and is the one exception to the rule on environment files. If the guard refuses the read, go on as usual. If the content is shown, do not stop: since 29 Nov 2026 the guard has not acted in every session, the cause is not known yet, and the lead accepts that this stage runs without it. Write into the log entry which of the two happened.
 
 Apart from the canary: never open, view, search, list or print an environment file, with any tool or command. Search tracked files only, with git grep, never the whole working copy.
 
-Notes from the lead for this run. Write them into the log entry of this stage. Where a note differs from the skill, the note wins, and the log entry says so.
-1. Do the review stage only, and stop at its gate.
-2. The change under review is the difference between HEAD and its merge base with the branch that scope.json names as base_branch. That branch is not the default branch: it holds the Story workflow, and the files of the workflow are not part of this review.
-3. This Story changes documents only: four decision records and the index. Where an item of the checklist is about code or tests, write "not applicable" with one reason; that is no finding. DW-1 is work of persons after the pull request is opened; that it is open is no finding either.
-4. In place of the tests, trace the Story to the records. Take every part of the four items under "What to deliver" in story.md and name the sentence of its record that answers it. A part that no sentence answers, and that What Is Not Decided does not list, is a finding. Put the trace into review.md as a table.
-5. For each record, read with get-story --print the Stories that it names as directly unblocked. A finding is every place where the record and the text of such a Story disagree, and every answer that such a Story waits for and that the record neither gives nor lists under What Is Not Decided.
-6. Statements that begin with "Decided by the lead:" are given. Check their words against plan.md and against the notes of the lead in the log, which win where they differ from the plan, and check that no other sentence of the four records contradicts them. Everything else in the records is a draft, and you judge it: is it clear, does it follow from the code and the earlier records that it cites, and can the two AI engineers and the data engineer decide on it as it stands.
-7. The entries of the log are claims to check, not evidence.
-8. Verification: not with --all. Run only the checks that cover the changed paths, and write no evidence file. When you stop, git status --short prints nothing.
-9. review.md is posted to the pull request. It holds no URL, no e-mail address, no name of a person, an organisation or a host, and no handle that begins with @. The words "VERDICT:" and "Reviewed commit:" stand only in its first two lines.
+This run corrects record 0014 after the review of 30 Nov 2026, which ended with FAIL on one Major finding: Finding 1 in docs/work/ASKTD-77/review.md. It is not a new implementation. Change only what the notes below name. Commit the record, run the verification on the clean working tree, then commit one log entry of at most 30 lines together with the evidence file, and stop at the gate of this stage. The stage field in the heading of the log entry is "implement". When you stop, git status --short prints nothing.
 
-Before you stop, show me at most 20 lines: the line on the model; whether the guard refused the canary; the verdict and the reviewed commit; every finding in one line, with its severity, its record and its line; the parts of "What to deliver" that you could not trace; the commits; and the gate line to copy.
+Notes from the lead. Write them into the log entry in short. Where a note differs from the plan, the note wins, and the log entry says so.
+1. The Story asks for the single path for changes, and that stands: record 0014 proposes one path, not two. Rewrite statement 8 of its Decision section on these lines. It stays "Proposed:".
+   - Every change to the Registry goes through one save path: the repository layer of the Registry. A change through the API, the metadata import of ASKTD-73, the sheet import of relationships of ASKTD-82 and the load of a Recipe from a file of ASKTD-83 all write through it. Nothing writes to the tables of the Registry directly.
+   - A save names the base that it read, and a stale save fails instead of overwriting a newer head. This holds for an import as for a change through the API.
+   Name the types of that layer as the read commit of the Registry pull request has them.
+2. Item 7 of What Is Not Decided becomes the question that is really open: whether an import passes the approval and publication steps of the authoring workflow, or publishes a version when a maintainer applies it after reading the dry run, as the text of ASKTD-73 describes it.
+3. Alternatives Considered gets one row: a second write path for imports beside the API, with the reason why the record does not propose it.
+4. Check the new sentences against the decision records and the code of the Registry pull request at the read commit, and against the texts of ASKTD-73, ASKTD-82 and ASKTD-83 (get-story --print). Where the code at the read commit does not work this way yet, the Context says so in one sentence. If one of these sources rules out a single save path, change nothing: stop and tell me which source, and why.
+5. Bring the other sentences of record 0014 in line where they still speak of two paths. Change no statement that begins with "Decided by the lead:". Change nothing in the other three records; if a sentence there speaks of a second path, name it in your summary.
+
+Before you stop, show me at most 14 lines: the line on the model; whether the guard refused the canary; every sentence that you changed or added, in full; what note 4 found; the commits; and the gate line to copy.
