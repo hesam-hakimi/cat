@@ -1,49 +1,16 @@
-For all three:
-- Create a new branch from main for each story. Do not branch from xxx's Registry PR (PR 23), and do not change the Registry code.
-- Keep each change small. Open one PR per story, with the Jira key in the title (ASKTD-104 needs no PR yet). Do not merge; I will review.
-- Move the story to In Progress when you start. Add a short Jira comment when you stop for the day.
-- If something is unclear, choose the simplest option that meets "Done when", write your choice in the Jira comment, and continue.
+/story-implement ASKTD-77
 
-1. ASKTD-99 - Mock identity only in development
+If the line above did not load the skill story-implement, load it now and follow it.
 
-What it is: To test access levels, the app can take the user and the groups from request headers instead of a real sign-in (mock identity, AUTH_MODE=mock). This must work only in development.
+Exception of the lead for this stage. Since 29 Nov 2026 the guard hook does not act in this environment, and the cause is not known yet. Run the canary check as the skill says. If the guard refuses the read, the guard is active again: go on as usual. If the content is shown, do not stop: the lead accepts that this stage runs without the guard. Write into the log entry of the stage which of the two happened, and that the exception came from the lead.
 
-How:
-1) Find where the app turns on mock identity and where it reads the environment name.
-2) Add a start-up check: if mock identity is on and the environment is not development, stop the app with a clear message, for example "Mock identity is allowed only in development (environment: X)".
-3) Also stop if the environment name is missing or unknown.
-4) Every environment other than development refuses it, including SpruceX.
-5) Tests: mock in development starts and access-level testing still works; mock in another environment fails; mock with no environment name fails; mock with an unknown environment name fails.
-6) Add a short note to the docs: what mock identity is for, and that it works only in development. If the runtime guide (docs/developer/runtime_configuration.md) is not on main yet, put the note in the current setup docs and say so in the PR.
+The rule itself stands. Never open, view, search, list or print an environment file, with any tool or command. Search tracked files only, with git grep, never the whole working copy.
 
-Done when: starting with mock identity outside development fails with a clear message, and in development we can still test access levels.
-Not in scope: the real sign-in and the access rules themselves.
+Notes from the lead for this run. Write them into the first log entry of this stage, so that the review sees them. Where a note differs from the plan, the note wins, and the log entry says so.
+- Do the implement stage only, as the skill says, and stop at its gate.
+- A Decision section that holds a statement decided by the lead says once that the lead decided it between 27 and 29 Nov 2026.
+- Record 0014 gives no path for the folder of the table-creation scripts: the path that the read commit shows may still change before the Registry pull request merges. The record says "the scripts folder that the Registry pull request sets up".
+- In record 0014, storage means the data that the application itself keeps, such as the Registry. Its Context says so once, and that the data of a data product is read through a provider and is not meant.
+- Record 0014 names ASKTD-106 as the Story that adds the Registry group, in the way it names ASKTD-73. Read it with get-story --print.
 
-2. ASKTD-101 - Pin the backend package versions
-
-What it is: A clean install of the backend gets different package versions from the ones CI uses. Because of that, two static-serving tests fail on a clean install (on main too), while CI is green.
-
-How:
-1) In the sandbox, create a fresh Python environment, install the backend the documented way, run the backend tests and confirm the two failures.
-2) Open the latest green CI run on main and copy the installed package versions from the install step log.
-3) Compare them with your clean install (pip freeze). Find the package that breaks the two tests. Start with the web framework packages that serve static files.
-4) Add a lock or constraints file with the working versions, and change the documented install command to use it.
-5) Then either fix the two tests, or keep the pin and explain why in one sentence, in the file and in the PR.
-6) If you cannot see the CI log, pin the versions of your clean install once the two tests pass, and say so in the PR.
-7) If the known-failures list of the Story workflow is already on main, remove these two tests from it. If it is not, write in the PR that they must be removed later.
-
-Done when: a clean install in the sandbox passes the backend tests without these two failures, and CI still passes.
-Not in scope: upgrading other packages, and the frontend packages.
-
-3. ASKTD-104 - Remove SQLite: step 1 only, no code changes yet
-
-What it is: Our architecture allows only SQL Server. The main branch still uses SQLite in some places. Santosh's PR removes it only from the Registry stores. This story will move everything else to SQL Server (dbo schema) and delete the SQLite code. For now, do only the inventory.
-
-How:
-1) On main, search the code, tests, scripts, configuration and dependency files for: sqlite, sqlite3, aiosqlite, sqlite://, .db and .sqlite. We already know of a Chat fallback tool, the configuration, migration and count scripts, provider and security tests, and some golden fixtures.
-2) For each place, write one row: file and function; what it does; who uses it (Chat, script or test only); whether the deployed app can reach it (yes / no / not sure); how it should move (a table on SQL Server dbo, a fake connection in tests, or delete it).
-3) Check exactly what the Chat fallback tool does with SQLite. Nobody has confirmed this yet.
-4) Post the table as a Jira comment, with a proposal to split the work into small PRs.
-5) Do not change any code. The code changes start after Santosh's PR is merged. Skip the Registry stores; his PR handles them.
-
-Rule for later database tests: tests on the real SQL Server use dbo, run inside a transaction and roll back (or delete only the rows they created), and never drop a table.
+Before you stop, show me at most 14 lines: whether the guard refused the canary; the five files with their line counts; for each record the number of statements decided and proposed in its Decision section and the number of items under What Is Not Decided; the results of the checks, and the size warning if one was printed; the commits; the gate line to copy; and each place where the skill or the plan did not fit.
