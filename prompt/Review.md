@@ -1,53 +1,165 @@
-Re-check C1 for ASKTD-79: read-only check of build steps B1 to B4 of the Story workflow against what they were asked to build. Nothing is changed in this run.
+Jira: two new delivery Stories, F-11 and F-12, and a dated review note on five existing Stories: ASKTD-73, ASKTD-74, ASKTD-82, ASKTD-98 and ASKTD-103. All of it comes from pass 3 of the review of the Registry pull request. Nothing else.
 
-This is not a Story stage: no slash command, no gate, no log entry, no commit.
+Authorisation: as the lead, I authorise only these changes. First, creating F-11 and F-12 with the same issue type as the delivery Stories, under the Epic of their Plan (P04 is ASKTD-6), with marker, labels and priority, and no sprint, assignee or estimate. Second, appending the review note below at the end of the description of each of the five Stories. Third, the "Relates" links below. Do not change the summary, status, sprint, story points, assignee, labels, priority or existing description text of any issue. Record this in your ledger with the date. Use the importer and the existing Jira connection with all their safeguards; never display a token, the Jira address or a full URL.
 
-Rules for this run
-- Say first, in one line, which model this session runs on, as far as you can tell. This check is meant for a model of another family than the one that wrote the code.
-- The branch of pull request 24 is checked out in a worktree of this repository: find its folder with git worktree list, whatever folder this chat was opened in, and read and run everything there. If that worktree is not clean, stop and tell me.
-- Change nothing: no file, no commit, no push, no setting, no call that writes to GitHub or to Jira. Running the tests is allowed; afterwards git status --short prints nothing.
-- Read scripts/agent/hooks/canary.env once with your file tool and tell me "refused" or "shown"; go on in both cases. Apart from the canary, never open, view, search, list or print an environment file, with any tool or command.
-- Judge from the files and the tests, not from commit messages or from the README alone. For each check give the file and line, or the test, that shows it.
+Source: the part of this file between BEGIN SOURCE and END SOURCE. Save it in your folder as a source file and record its hash in the ledger. It is plain ASCII: where it has " - " after an id, or ";" in the first line of a Story's list, render and title the Story as F-01 to F-10 were rendered and titled.
 
-Checks. Answer each with its number, MET, PARTLY or NOT MET, and the evidence in one line. For PARTLY and NOT MET add one line that says what is missing.
+Before any write
+- Search for the markers asktd-delivery:F-11 and asktd-delivery:F-12 and for both titles. Where an issue exists already, create nothing for it and tell me.
+- Check that each of the five Stories still carries its marker (S1-04, S1-05, S2-01, F-01, F-07) and has no review note of 1 Dec 2026 yet.
 
-Approval and status
-1. story.py status <Story-key>: reads only, uses no network, prints at most 10 lines with fixed labels, among them WAITING, NEXT, USE, WARNINGS and DECISIONS.
-2. story.py approve <Story-key> --said "<text>": writes a gate line only when the text is the one word approve; any other text writes nothing. It refuses when the stage is not finished or the working tree is not clean, takes the initials from the local settings file, and commits the line. --dry-run writes nothing. A failed review needs --override with a reason.
-3. The gate check gives a reason with the line number for every gate-like line that does not count, and refuses a date that is earlier than the entry it approves or later than today.
-4. Each of the six stage skills reads the status first. Five of them end with the approval question; the skill story-pr asks it before the outside writes and not at its end.
-5. The shared instructions say that an agent never writes or edits a gate line by hand and runs the approval command only after the person's word approve in the same chat, and that a request without a slash command is not a Story stage.
+Rendering: F-11 and F-12 as F-01 to F-10, with the sections that each one has; Later = Low. A review note as the planning notes on ASKTD-95 and ASKTD-96: appended after the existing text, "Review note" in bold, and the label at the start of each bullet in bold.
 
-Rules for every stage
-6. docs/work/README.md has one section with the rules for every stage, and every stage skill reads it first.
-7. The canary: the session that the person started reads it once; the log entry gets "Guard: refused" or "Guard: shown"; the stage goes on in both cases. No skill and no README sentence still tells a stage to stop when the content is shown.
-8. The decision log: a template docs/work/_template/decisions.md; a stage writes a decision of the person in his words and never words one for him; the plan stage lists the decisions it relies on and asks for a missing one; the implement stage checks every file of the Story again when decisions.md changed since the last implement entry.
-9. Approval and feedback: the developer who owns the Story approves; any other answer is feedback, and the stage changes only what it asks, commits, gives the summary again and asks again; when the initials are missing the stage asks for them and runs the command again; a note after the slash command is quoted in the log entry and wins over the skill.
-10. The log: one entry of at most 30 lines for a stage; the stage field is one of the six stage names, also for a correction; each entry has a line "Model:" and a line "Guard:". End of a stage in this order: commit the work, run the verification on the clean tree, commit the evidence file with the log entry.
-11. The summary at a stop has at most 15 lines and then quotes in full what the person approves.
-12. The review skill: measures the change from the merge base with the base branch of scope.json; names its model and stops with BLOCKED when it is of the family of the last implement entry; traces every part of "What to deliver" to a file and line or a test; checks review.md with the validator before its commit.
+Links, type "Relates". Skip a pair that is already linked in any way.
+- F-11 with F-12
+- F-11 with ASKTD-77
+- F-12 with ASKTD-98
+- ASKTD-103 with ASKTD-105
 
-The pull request stage
-13. pr-create takes the base from scope.json and the title from story.md, and has no option for another base or title. A pull request of the branch on another base is refused without a change. Its dry run prints base, title and the first lines of the body.
-14. review-post posts two lines: its first line and the path of the review file. Nothing else of the review file is posted.
-15. Before the pull request exists, the dry runs of review-post and of the Jira comment print their text with the number open and do not fail.
-16. The stage runs in two parts. Before the approval nothing is pushed and nothing is written to GitHub or to Jira, also no comment for a blocked stage. After it: push, the pull request, the review comment, the Jira transition, the Jira comment, each once; a failed write is not repeated; then the results into the log, commit, push, and the status last with no commit after it.
-17. The approval of the outside writes: status shows it as waiting after part 1; approve records it; part 2 refuses to start without it; the result lines of part 2 do not cancel it; afterwards status says that the stages are done.
-18. The skill story-pr holds the rules for the description: the section "For the reviewers" first, in at most 12 lines and in the first person; roles only; the Story key as plain text; what was done where no automated check covers the files; "Not applicable" with a reason; the agent review never called independent. The pull request template is unchanged.
+Steps
+1. Prepare everything and save a rendered preview of the seven texts in your folder. On screen, in at most 12 lines: F-11 and F-12 with title, Epic, priority and labels; the first line of each review note; the links. Write nothing to Jira before my "go".
+2. After my "go": create F-11 and F-12 first. Then, in every text of the source, write the Jira key in brackets after the first mention of F-11 and F-12, as the existing Stories carry keys. Append the five notes and create the links. Read every changed issue back and confirm that the old description text is unchanged.
+3. Rerun the four saved planning filters; their counts must not change. If the script that drew asktd-deps/dependency-map.html is in that folder, run it again.
 
-The setup
-19. story.py setup [--initials <letters>] [--check]: works without network; checks and repairs the interpreter, the local settings file (in a second worktree copied from the main worktree), the git hooks, and the presence of the guard hook file and of the canary; prints OK, REPAIRED or MISSING for each and READY or NOT READY last; exit code 0 only for READY; --check changes nothing; a second run repairs nothing more.
-20. Read the code of the setup command and of every other script of scripts/agent, without running a command that names the environment file: list each place that opens, copies, prints, logs or creates the environment file with the tokens, and what it does there. A place that prints or logs a token value, or that copies the file, is NOT MET.
-21. docs/work/SETUP.md has at most 60 lines, and the section of the README on the setup is the command and a pointer to it.
+Report in at most 8 lines: F-11 and F-12 with their keys, the notes appended, the links created or skipped, the filter counts, and anything refused with its error category.
 
-The whole
-22. Compare the tests at the commit with the subject "ASKTD-79: add Story decisions and stage rules" with the tests at the head: every test that was removed or renamed since then has a replacement that checks the same.
-23. Standard library only in scripts/agent; no test needs the network; no tracked file of the workflow holds a token, a host name or the name of a person.
-24. Line counts: the README, SETUP.md, each of the six skills and each Python file of scripts/agent. Say where a limit for each is written in the repository, or that none is.
-25. The tests of the agent tools, run in that worktree. Give: the number of test functions defined; the number run and the result when all run in one process; the same for each module alone; every module or test that is defined and not run, with the reason.
+BEGIN SOURCE
 
-Then, in at most 10 lines: the findings that matter most, each with Blocker, Major or Minor, and what would fix it.
+## F-11 - Clear answer when two changes to one Registry record meet (after the January demo)
 
-Last line: the commit you checked, and the result of git status --short.
+asktd-delivery:F-11
 
-Plain text lines, no code block, no table.
+- Sprint candidate: after the January demo; Priority: Later; Track: Platform
+- Owner: to be named by the lead
+- Plan: P04 - Registry and approved relationships for both providers
+- Related planning Stories: Task 1 (Registry and Recipe workspace - S1 to S5)
+- Labels: asktd-delivery, asktd-later-candidate
+- Team rules: see S1-10 (ASKTD-79)
+
+**Not now.** On 1 Dec 2026 the lead placed this Story after the January demo: while one central team maintains the Registry, two changes to the same record at the same moment are rare.
+
+**User story.** As a Registry maintainer, I want a clear answer when my change meets another change to the same record, so that I reload and try again instead of seeing a server error.
+
+**Use case.** Two maintainers save the same Recipe draft within the same second, or an import is applied while a maintainer saves a change. SQL Server stops one of the two writes as a deadlock, or rejects it as a duplicate key. Today the application passes the driver error on, and the user gets a general server error (500) that says neither what happened nor what to do.
+
+**What to deliver.**
+1. In every SQL Server write path of the Registry (the history, Metric, Recipe and workflow stores and the Registry repository), a deadlock (SQL Server error 1205) and a duplicate key (errors 2601 and 2627) become the same conflict answer that a stale save gets, with a message to reload and try again. No driver text reaches the user.
+2. The import scripts stop with the same clear message, not with a driver error.
+3. The log names the SQL Server error number and the request, without SQL text or values.
+4. Real SQL Server tests in which two writes to the same record run at the same moment, and tests that force a deadlock and a duplicate key.
+
+**Done when.**
+- Two saves of the same record at the same moment: one succeeds, the other gets the conflict answer and never a server error, and the stored record is the one that succeeded.
+- A forced deadlock and a forced duplicate key each give the conflict answer, and the log shows the error number without SQL text or values.
+- The real SQL Server tests ran in the development sandbox and left no rows behind.
+
+**Not in scope.** The fixes to the Registry history (F-12).
+
+**Depends on.** The merge of the first part of the Registry pull request (planning Story Task 1, ASKTD-27); the lead's decision of 1 Dec 2026 for decision record 1 of S1-08 (ASKTD-77): every change goes through one save path, and a stale save fails.
+
+**Review findings.** P3-05, pass 3 of the review of the Registry pull request.
+
+**Copilot prompt.**
+```text
+In the SQL Server write paths of the Registry, give one clear answer when two writes to the same record meet. First read how each store writes (history, Metric, Recipe, workflow and the Registry repository) and what the API returns for a stale save; if no write path detects a stale save, stop and tell me before changing anything. Turn SQL Server error 1205 (deadlock) and errors 2601 and 2627 (duplicate key) into that same conflict answer, with a message to reload and try again, and make the import scripts stop with the same message. Never pass driver text to the user. Log the error number and the request, without SQL text or values. Add real SQL Server tests in which two writes to the same record run at the same moment, and tests that force a deadlock and a duplicate key. Run them in the development sandbox on dbo, inside a transaction that they roll back or only on rows that they create; never drop a table. Do not use SQLite.
+```
+
+**Terms.**
+- Deadlock: two transactions wait for each other; SQL Server stops one of them with error 1205.
+- Duplicate key: a write that would create a second row with the same unique key; SQL Server rejects it with error 2601 or 2627.
+- Stale save: a save based on a version that another change has already replaced.
+- Conflict answer: the answer of the API that says the record changed in the meantime.
+
+## F-12 - Registry history (S2): fixes before it is switched on (after the January demo)
+
+asktd-delivery:F-12
+
+- Sprint candidate: after the January demo; Priority: Later; Track: Platform
+- Owner: to be named by the lead
+- Plan: P04 - Registry and approved relationships for both providers
+- Related planning Stories: Task 1 (Registry and Recipe workspace - S1 to S5)
+- Labels: asktd-delivery, asktd-later-candidate
+- Team rules: see S1-10 (ASKTD-79)
+
+**Not now.** On 1 Dec 2026 the lead placed this Story after the January demo. The history stage (S2) stays off in every environment until this Story is done.
+
+**User story.** As a Registry maintainer, I want the history of the Registry to record only real changes, with who made them and when, and never to change once written, so that I can trust it when I compare two versions.
+
+**Use case.** A maintainer opens the history of a dataset to see what changed between last month's import and today's, and who applied each one. In the history stage as merged, reading the Registry can itself create a history entry, the list stops after 100 entries, and the application may change a stored version afterwards.
+
+**What to deliver.**
+1. Reading creates nothing: a GET request never creates a capture or a history entry. A capture is made only on an explicit, validated event, such as an applied import or a publication.
+2. Who and when: each capture stores who, when, which event or import, and the source, and the history API returns them. A detail that was not recorded shows as "Not recorded".
+3. History does not change: the application may add and read stored versions and captures, never update or delete them. The permissions script in the scripts folder says so.
+4. Comparison of two versions: records are matched by stable ID, the current user's access applies to both sides, and a record hidden from the user is not shown as added or removed.
+5. One transaction: a workflow event, such as a publication, commits together with its capture and its audit entry, and a retry of the same event gives one capture, not two.
+6. The whole list: the history list pages with a cursor instead of stopping at 100 entries.
+
+**Done when.**
+- Each item has a test that fails without the change.
+- The changed permissions are applied by hand in the development sandbox, and a real SQL Server test shows that the application cannot change or delete a stored version.
+- With every Registry flag off, the review's comparison with the main branch shows no change.
+
+**Not in scope.** The answer when two different writes meet (F-11); the Chat path without the user's access context, the second part of the same review finding, which S1-05 (ASKTD-74) checks; the stages S3 to S5, apart from item 5.
+
+**Depends on.** The merge of the first part of the Registry pull request (planning Story Task 1, ASKTD-27).
+
+**Review findings.** P3-01, P3-02, P3-03 (first part), P3-04, P3-07 and P3-11, pass 3 of the review of the Registry pull request.
+
+**Copilot prompt.**
+```text
+Fix the history stage (S2) of the Registry before it is switched on. Read the history store, its API and the scripts folder first. Make six changes, one commit each, each with a test that fails without it:
+1. A GET request never creates a capture or a history entry; a capture is made only on an explicit, validated event.
+2. Each capture stores who, when, which event or import, and the source, and the history API returns them; a detail that was not recorded shows as Not recorded.
+3. The application may add and read stored versions and captures, never update or delete them; change the permissions script to match.
+4. The comparison of two versions matches records by stable ID, applies the current user's access to both sides, and does not show a hidden record as added or removed.
+5. A workflow event, its capture and its audit entry commit in one transaction; a retry of the same event gives one capture.
+6. The history list pages with a cursor instead of stopping at 100 entries.
+Keep every Registry flag off by default and change nothing for the Chat. Real SQL Server tests run in the development sandbox on dbo; on the history tables they roll back their transaction instead of deleting rows, because the application may not delete there. Never drop a table. Do not use SQLite.
+```
+
+**Terms.**
+- History stage (S2): the second stage of the Registry workspace: stored versions of the Registry, their history and the comparison of two versions.
+- Capture: the stored record that a validated event produced a Registry version, with who, when and which event.
+- Stable ID: the identifier of a record that stays the same when its content changes.
+- Cursor: the value that comes with one page of a list and asks for the next page.
+
+## Review note for ASKTD-73 (S1-04)
+
+Review note (1 Dec 2026). From pass 3 of the review of the first part of the Registry pull request (planning Story Task 1, ASKTD-27). Three points for this import:
+- Schema name. Both import paths, this import and the seed import script of that pull request, check the schema name that they receive with the same rule as the setting REGISTRY_SQL_SCHEMA, and stop with a clear message otherwise. Today the seed import script accepts any value.
+- No fixed numbers. The seed import script accepts exactly 4 datasets, 199 fields and 0 relationships, so it fails as soon as its input changes. This import checks no fixed number and reports the numbers that it read and wrote; with item 8, the seed import script loses its fixed numbers too.
+- Records that left the export. A dataset or field that an earlier import loaded and that is no longer in the export is not retired by the import: it is carried forward unchanged and listed in the difference report, and a person decides. A renamed column shows as one removed and one added.
+Ref: P3-08, P3-12.
+
+## Review note for ASKTD-74 (S1-05)
+
+Review note (1 Dec 2026). From pass 3 of the review of the first part of the Registry pull request (planning Story Task 1, ASKTD-27). Two points:
+- Where the Chat reads metadata. The Chat does not see metadata that exists only in the Registry tables on SQL Server. Load the Deposits metadata through the existing metadata path, as item 2 says. Which source the Chat reads at run time is for decision record 1 of S1-08 (ASKTD-77).
+- The refusal test. The review reports a Chat path that builds its SQL store without the user's access context, so that the table allowlist is not applied there. The test with a user without access goes through that path as well. If the question is not refused there, record a defect with its steps; do not work around it.
+Ref: P3-03, P3-10.
+
+## Review note for ASKTD-82 (S2-01)
+
+Review note (1 Dec 2026). From pass 3 of the review of the first part of the Registry pull request (planning Story Task 1, ASKTD-27). Two points:
+- No fixed number. The seed import script of that pull request accepts exactly 0 relationships. Before item 5 publishes any, that check is removed, with the other fixed numbers (review note on S1-04 (ASKTD-73)).
+- Confirmed or not. A relationship record has no state that says whether a person confirmed it. Add one, for example proposed or confirmed, filled from the evidence and verifier columns of the sheet, so that the catalogue shows which relationships are confirmed.
+Ref: P3-09.
+
+## Review note for ASKTD-98 (F-01)
+
+Review note (1 Dec 2026). From pass 3 of the review of the first part of the Registry pull request (planning Story Task 1, ASKTD-27). Four points for the migrations that replace the scripts folder:
+- Schema. The scripts name the dbo schema directly. The migrations take the schema from the setting REGISTRY_SQL_SCHEMA.
+- A way back. The scripts have no step back. Each migration has a downgrade, tested on an empty database.
+- One order. Foreign keys and permissions are separate scripts today. Each migration creates its tables with their foreign keys and permissions; on stored versions and captures the application may add and read, never update or delete, as F-12 sets out.
+- Reset. The reset script checks that the tables are empty and drops them in a separate step, so a row written in between is lost. It does not become a migration; if a reset is still needed, its check and its drop run in one transaction that locks the tables.
+Ref: P3-06.
+
+## Review note for ASKTD-103 (F-07)
+
+Review note (1 Dec 2026). From pass 3 of the review of the first part of the Registry pull request (planning Story Task 1, ASKTD-27). Two changes to the checklist:
+- New line 8. The real SQL Server tests of the Registry passed in this environment, on dbo, and left no rows behind. Who: the author of the Registry pull request. How it is checked: the test output with its date, and the number of Registry rows before and after the run. From: the real SQL Server test files of the first part of the Registry pull request; F-09 (ASKTD-105) later gives them a schema of their own.
+- Line 7 comes first. The metadata is imported and checked before the catalogue is switched on, because the start-up check of the Registry only checks that the tables exist, not that they hold data. How it is checked: the latest Registry version holds the datasets and fields of the import report.
+Ref: pass 3, answers to checks 3d and 5.
+
+END SOURCE
