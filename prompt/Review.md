@@ -1,21 +1,15 @@
-Read-only: what the four decision records of ASKTD-77 say on six points, and the options they reject. This is a question about four documents, not a stage of the Story workflow: no slash command, no gate, no log entry, no commit.
+Verdict: ready to merge with every Registry flag off, after one small text fix.
 
-Limits
-- Change nothing: no file, no setting, no commit, no branch switch, no network. Another chat may be working in a separate worktree; leave it alone.
-- Never open, view, search, list or print an environment file, with any tool or command.
-- Use the local branch whose name carries ASKTD-77, at its last commit. Read every file with git show <that branch>:<path>, so that the checked-out branch does not matter. The paths of the four records are the allowed paths in docs/work/ASKTD-77/scope.json.
-- Quote the records word for word. No summary and no comment of your own.
+Santosh, thanks, this is good progress. SQLite is gone from the Registry stores, the settings and scripts are in place, and with every Registry flag off the app does no SQL work at start-up and the Chat behaves exactly as on main. I accept your frontend and real SQL Server test runs; no need to post the output.
 
-Part 1. For each record, in number order: every row of "Alternatives Considered" in full, the option and the reason why the record does not propose it.
+Before merge: make the PR description and the runtime guide match the code
+- Now: the guide still says only one comparison manifest is supported (lines 161-162), but the code has three Builders. The description says the Registry reads only the JSON seeds; in fact the workspace reads the latest SQL snapshot, and only the importer reads the seeds. It does not mention the three Builders, and it lists the start-up check of the flag chain and the deployment settings as not done, although both are done. The documented importer dry-run command also fails when governed fields are off.
+- Needed: correct these points. Keep only CORS and the Builder list in the list for the second PR, and document a dry-run command that works.
+- Done when: the guide and the description say what the code does.
+- Ref: P1-06
 
-Part 2. For each point below: every sentence of the four records that speaks of it, each with the record number and the name of its section. Leave out the statements of the Decision section and the items under "What Is Not Decided": I have those. Where nothing else speaks of a point, write its letter and "none".
-a. The physical layout of the Registry: which tables or stores hold the catalogue, a Recipe revision and a Metric, and what one publication covers.
-b. What one row of a dataset means, and which column is its snapshot date.
-c. The valid values of a coded column and their meaning, and where they are stored.
-d. A Metric: what it is, and how the plan of a Recipe refers to one.
-e. The index of the verified-example tool: where it is built, and what the word "trial" covers.
-f. The states of a Recipe revision, and the state that a Recipe needs before the application runs it for a question.
+When this is done, I will approve, and we merge with every Registry flag off.
 
-Last line: the commit you read.
-
-Plain text lines, no code block, no table.
+After the merge
+- The second pull request (ASKTD-106), as agreed: the Registry group; removal of the source-Recipe projection with ADR 0009 and 0012; field_catalog_state from the loaded records; PUT and Idempotency-Key in CORS; the Builder list from the server only; the four screen behaviours.
+- I will put the other review findings into Stories, for example conflict handling on SQL Server and the history fixes. None of them blocks this merge.
