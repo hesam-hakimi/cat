@@ -1,37 +1,29 @@
-Read-only: facts from the code for four decisions on the decision records of ASKTD-77. This is a question about the code, not a stage of the Story workflow: no slash command, no gate, no log entry, no commit.
+Build step F1 for ASKTD-79: corrections after the re-check of build steps B1 to B4. The work goes into pull request 24.
 
-Limits
-- Change nothing: no file, no setting, no commit, no branch switch. The only network use is one git fetch of the head of pull request 23. Other chats work in other worktrees; leave them alone.
-- Never open, view, search, list or print an environment file, with any tool or command.
-- Read the runtime code from the default branch of origin as last fetched, and the Registry code from the head of pull request 23. Use git show and git grep on those two commits, so that the checked-out branch does not matter. Name both commits in your first line.
-- Answer from the code, with the file and line for each statement. Where the code does not show something, write "not in the code". Give no recommendation.
-- Keep to the line limit of each part.
+This is a build step of the Story workflow itself, not a Story stage: no slash command, no gate and no Story record for ASKTD-79.
 
-A. SemanticQueryPlan (at most 16 lines)
-1. Where it is defined, and each of its fields with its type, one line each.
-2. Who creates a value of it, and who reads it. Is the SQL of a plan generated from its fields, or written by one function for each plan?
-3. The path of one question that source_balance_mom_change answers, from the question to the SQL, in at most 6 steps, with the class or function of each step.
+Rules for this run
+- The branch of pull request 24 is checked out in a worktree of this repository: find its folder with git worktree list, whatever folder this chat was opened in, and work there. If that worktree is not clean or not at the head of the branch, stop and tell me. Work in this session, without subagents. Change nothing in the application.
+- The push at the end is the only outside write.
+- Read scripts/agent/hooks/canary.env once with your file tool and tell me "refused" or "shown"; go on in both cases. Apart from the canary, never open, view, search, list or print an environment file, with any tool or command.
+- Keep the conventions of the code and name every difference in your summary.
+- Standard library only; unit tests for every code change, without network. Run the tests in the worktree where you worked, and give their number. Commits with ASKTD-79 in the subject.
 
-B. The other shapes (at most 12 lines)
-4. GovernedSemanticPlan, ApprovedRecipe and a Builder manifest: for each, where it is defined, what it is for in one line, and the fields it has that SemanticQueryPlan does not have.
-5. The Recipe revision that pull request 23 stores: its fields, one line each. The Builders that exist there, and what each builds.
+First answer three questions from the files. Put the answers into your summary.
+a. Is each of these two sentences in .github/copilot-instructions.md, and on which line? First: an agent never writes or edits a gate line by hand, and runs the approval command only after the person's word approve in the same chat. Second: a request without a slash command is not a Story stage. The re-check found both in the README.
+b. Before an outside write of the pull request stage, does a script refuse when the approval of the outside writes is missing, or does only the text of the skill say so? Name the function.
+c. Run git status --short in every worktree that git worktree list names. Which changed or untracked files does each show? Delete nothing.
 
-C. Fit (at most 20 lines)
-6. For each of these parts of a stored Recipe plan, say whether SemanticQueryPlan has a field that can hold it: yes, partly or no, with the field. The parts: data product; base dataset; measures with their aggregation; allowed dimensions; allowed filters; time rule; method; parameters with allowed values.
-7. For each of these seven shapes, say whether a value of SemanticQueryPlan can express it today, and name one existing plan as the example, or "none". The shapes: total; breakdown; filtered total; top-N; share of total; latest against previous snapshot; trend over snapshots.
-8. If one generic function had to build the SQL for all seven shapes: what it would need as input that SemanticQueryPlan does not hold today, in at most 5 lines.
+Then build these five corrections.
 
-D. The Registry as pull request 23 builds it (at most 16 lines)
-9. Its tables, one line each: the name, and what one row is. Say in which of them a dataset, a field, a relationship, a Metric revision and a Recipe revision is stored.
-10. What one publication writes, and whether it covers the whole Registry or one record. What a canonical version is and what a capture is, one line each.
-11. Whether a dataset record or a field record has a place for these three: what one row of the dataset means; the column that holds the snapshot date; the valid values of a coded column with their meaning. Where the application reads these facts today.
-12. What a Metric revision holds, and whether any code executes a Metric.
+1. The shared instructions. Where a sentence of question a is missing in .github/copilot-instructions.md, add it there. That file is loaded in every chat; the README is read only by a stage.
 
-E. A Recipe at run time (at most 10 lines)
-13. The states of a Recipe revision in pull request 23, and the step that moves it into each.
-14. What runtime activation is in the code: the function, endpoint or table that makes a published Recipe revision available to the Chat, or "not in the code".
-15. Whether the Chat reads any Registry table today, and where it takes the Recipes that it runs from.
+2. The outside writes refuse without the approval. When the Story of the current branch has a work record, the commands that write to GitHub or to Jira (pr-create, pr-update, review-post, status-set, the Jira transition and the Jira comment) refuse, unless they are a dry run, as long as the approval of the outside writes is not recorded for that Story. The message says how the approval is given. On a branch without a work record they behave as today.
 
-Last line: the two commits you read.
+3. The review skill. Before the commit of review.md the stage checks the file with the validator that story.py approve uses. When the check fails, the stage corrects the file, or appends BLOCKED: and stops.
 
-Plain text lines, no code block, no table.
+4. The time limit of the verification. The check that runs the tests of the agent tools gets the time limit of the backend check. In the re-check that test run took between 13 and 21 minutes on this machine, and its limit is 300 seconds. Tell me in one line what makes these tests slow.
+
+5. Limits with a number. One test fails when docs/work/README.md has more than 350 lines, docs/work/SETUP.md more than 60, or one of the six stage skills more than 120. The README names the three limits in one sentence.
+
+When all tests pass, push without force. Then show me, in at most 15 lines: the canary result; the answers to a, b and c; what changed, file by file; the tests and their result, with the folder in which they ran; each difference between the code and this prompt; the commits; and the result of git status --short.
