@@ -1,32 +1,26 @@
-Pull request 28 (ASKTD-101, "Pin the backend dependency versions"): second review, after the author's fixes. Read-only.
+/story-review ASKTD-77
 
-Rules
-- Do not change, commit or push anything in the application repository. Do not post to GitHub or Jira.
-- Check out the new head in a new detached worktree outside the existing working copies. Do not switch the branch of an existing working copy. Remove the worktree when you finish.
-- Do not open, print or search any environment file (.env or .env.*) in any folder. If a step needs a credential you do not have, skip it and say so.
-- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token.
+If the line above did not load the skill story-review, load it now and follow it.
 
-Before you start
-Read the first review, asktd-reviews/pr28-review.md. It was made at head a754e8a. If the head of pull request 28 is still a754e8a, stop and tell me.
+Before anything else: say in one line which model this session runs on, as far as you can tell.
 
-What the lead asked the author to fix
-The lead moved the use of the locks in CI and deployment, and the record of the versions that CI resolves, to a separate Story (P-01 and P-03). This pull request only has to:
-1. Fix the two static-serving tests on Windows: turn the backslash in the asset path into a forward slash before the assets/ checks in api.py, and add a test in which a path with a backslash gets the same result as the same path with a forward slash. (P-02)
-2. Remove the claim in requirements-test.txt that CI compiles and uses the test lock. (P-01, the claim only)
-3. Use a lock file in every install document; docs/developer/how_to_connect_open_ai.md, line 194, still installed requirements.txt. (P-04)
-4. Remove the word "hashed" from requirements.txt, because the locks have no hashes. (P-05)
+Notes from the lead for this run. Where a note differs from the skill, the note wins, and the log entry says so.
 
-Check
-1. Scope. The new head and the base. Was the branch rebased on main or merged with it since a754e8a? List the files changed since a754e8a and flag any change outside the four items, including any change to CI or deployment.
-2. The four items. For each, say fixed, partly fixed or not fixed, with file and line. Search all tracked documents for an install command that still uses requirements.txt.
-3. The path fix. Is the change limited to the asset path? Does it keep the protection against path traversal, for example a path with ..\ or with an encoded separator? Show the test or the code that proves it.
-4. Tests. On this Windows machine, run test_frontend_dist_serves_assets_and_spa_index_for_client_routes, test_missing_hashed_js_asset_returns_reload_module and the new test at the base and at the new head. Run the backend suite as CI runs it (no real SQL Server, no model) at the base and at the new head. Report passed, failed and skipped for both, every new failure, and each expected value that a test changed, old and new. Do not retry the clean install from the locks; the package source refused it in the first review.
-5. Other pull requests. List the files that this pull request shares with pull requests 23, 25, 27 and 29 and with the pull requests for ASKTD-20 (Connections), and whether they conflict.
+1. A new review of the whole Story. The review of 30 Nov 2026 in review.md is out of date: on 1 Dec 2026 the lead decided every proposed statement (decisions.md), the four decision records were corrected on 1 and 2 Dec, and their status is accepted. Replace review.md with a review of the Story as it stands now, complete in itself.
 
-Report
-Add a section "Pass 2", with the date and the new head, at the end of asktd-reviews/pr28-review.md. Give the state of P-01 to P-05 (P-01 and P-03 are moved to a separate Story, apart from the claim of item 2), then the new findings, numbered from P-06, each with severity (Blocker, Major, Minor, Question), file and line, what you found, what is needed and done when. Mark each statement as verified (you ran or read it) or inferred.
+2. What is given. Every statement of the four records begins "Decided by the lead:". Do not judge whether a decision is right. Check its words: against its entry in decisions.md where the correction added or changed it, and otherwise against the same statement at commit a455efe28d3b64ac2c01521de3c56c3fdd11f68c, apart from the label.
 
-Comment draft
-Write asktd-reviews/pr28-comment-pass2.md in the lead's voice, first person, to the author, in simple and exact language. First line: the verdict (ready, or not ready yet). If anything remains: "Still needed", a numbered list, each item with a plain title without ids, what is wrong now, what to do and when it is done, and "Ref:" with the finding ids at its end. At most 30 lines. Do not ask the author to rebase; the lead decides the merge order.
+3. What you judge, and what a finding is:
+   a. The Story: the trace table of the skill. A finding is a part of an item of "What to deliver" that no sentence answers and that What Is Not Decided does not list.
+   b. Each record in itself. A finding is a sentence of another section that disagrees with a decided statement, calls it a proposal, or leaves open what it decides; and an item of What Is Not Decided that a statement decides.
+   c. The four records together, with the earlier decision records that they cite. A finding is two decided statements that contradict each other. Report it; do not say which one should win.
+   d. The code. A finding is a sentence about the code that does not hold at the commit that the record names. Read that commit with git show and git grep, never the working copy, whose files are older.
+   e. The Stories that a record names or lists as directly unblocked (get-story --print). A finding is an answer that such a Story waits for and that no statement gives and What Is Not Decided does not list.
 
-On screen, at most 10 lines: the new head, the verdict, the state of items 1 to 4, the new findings by severity, whether the two static-serving tests now pass on Windows, and the test counts at the base and at the head.
+4. Where a decided statement differs from the text of a Story, the decision wins, and the Story text is changed later. List each such place in review.md under a heading "Story texts to update", with the Story, its sentence and the statement. It is not a finding.
+
+5. The lines of "Done when" on the review by persons and on the merge are work after the pull request; that they are open is no finding. The line on the lead's confirmation is met by decisions.md and by the status of the records.
+
+6. For each finding say what would fix it. The entries of the log are claims to check, not evidence.
+
+Before the approval question, show me in at most 30 lines: the line on the model; the verdict and the reviewed commit; every finding in one line with its severity, its record and its line; the places under "Story texts to update", one line each; and the output of the status command.
