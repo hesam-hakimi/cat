@@ -1,34 +1,21 @@
-Pull request 25 (ASKTD-99, "Allow mock identity only in development"): second review, after the author's fixes. Read-only.
+/story-implement ASKTD-77
 
-Rules
-- Do not change, commit or push anything in the application repository. Do not post to GitHub or Jira.
-- Check out the new head in a new detached worktree outside the existing working copies. Do not switch the branch of an existing working copy. Remove the worktree when you finish.
-- Do not open, print or search any environment file (.env or .env.*) in any folder. If a step needs a credential you do not have, skip it and say so.
-- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token.
+If the line above did not load the skill story-implement, load it now and follow it.
 
-Before you start
-Read the first review, asktd-reviews/pr25-review.md. It was made at head db9d422. If the head of pull request 25 is still db9d422, stop and tell me.
+Before anything else: say in one line which model this session runs on, as far as you can tell. If it is not of the family that the Model lines of the implement entries of 1 Dec 2026 in the log name, stop there.
 
-What the lead asked the author to fix
-1. Stop at start-up: with mock identity on, a non-development label, a missing label or an unknown label stops the application at start-up with a clear message, before /health can answer. Development, and mock identity off, still start. (P-01)
-2. No label means no mock identity: when the process sets no environment label, mock identity is refused, even when the packaged dev configuration is present. (P-02)
-3. SpruceX is allowed: on 1 Dec 2026 the lead decided that SpruceX counts as development, so the sprucex label accepts mock identity; a test and the runtime guide say so. (P-03)
-4. A real access-level test: requests with two different mock groups under a development label get different access, through the real mock request context and the access check. (P-04)
-The runtime guide must match the code on all three points: refusal at start-up, a missing label refused, SpruceX allowed.
+This run returns ASKTD-77 to the implement stage for two sentences. The test stage of 2 Dec 2026 ended BLOCKED: its log entry names two defects in the Context of decision record 0014. Where a note below differs from the skill, the note wins, and the log entry says so. plan.md is not changed.
 
-Check
-1. Scope. The new head and the base. Was the branch rebased on main or merged with it since db9d422? List the files changed since db9d422 and flag any change outside ASKTD-99.
-2. The four items and the guide. For each item, say fixed, partly fixed or not fixed, with file and line. Repeat the start-up table of the first review at the new head: development, another label, a missing label, an unknown label and sprucex, each with mock identity on, and then mock identity off. For each case: does start-up stop, with which message, and does /health answer?
-3. The sandbox label. After the fix of item 2, where does the development sandbox get an explicit label, so that mock identity still works there? If the label must come from a deployment setting outside the repository, say so and name the setting and the value it needs. Answer the same for SpruceX.
-4. The access-level test. Does it go through the real mock request context and the access check? In the disposable worktree only, make the mock groups stop reaching the access check, show that the test then fails, and discard that change.
-5. No regressions. Is the path for a signed token still unchanged? Can a request header still not turn mock identity on? With mock identity off, does start-up now refuse anything that a deployed application with today's settings would meet, for example a missing setting of the real sign-in? List everything that start-up now checks.
-6. Tests. Run the new and changed tests against the base code: do they fail there? Run the backend suite as CI runs it (no real SQL Server, no model) at the base and at the new head. Report passed, failed and skipped for both, every new failure, and each expected value that a test changed, old and new. The two static-serving tests in test_api_routes.py fail on Windows for a known reason, the Windows path separator, which pull request 28 handles; do not count them as new.
-7. Other pull requests. List the files that this pull request shares with pull requests 23, 27, 28 and 29, and whether they conflict.
+Notes from the lead
 
-Report
-Add a section "Pass 2", with the date and the new head, at the end of asktd-reviews/pr25-review.md. Give the state of P-01 to P-04, then the new findings, numbered from P-05, each with severity (Blocker, Major, Minor, Question), file and line, what you found, what is needed and done when. Mark each statement as verified (you ran or read it) or inferred.
+1. The return to this stage. The status command prints NEXT: /story-test, and the skill stops when NEXT is not /story-implement. Do not stop there: by this note the stage runs.
 
-Comment draft
-Write asktd-reviews/pr25-comment-pass2.md in the lead's voice, first person, to the author, in simple and exact language. First line: the verdict (ready, or not ready yet). If anything remains: "Still needed", a numbered list, each item with a plain title without ids, what is wrong now, what to do and when it is done, and "Ref:" with the finding ids at its end. At most 30 lines. Do not ask the author to rebase; the lead decides the merge order.
+2. First defect. The Context of record 0014 still speaks of "the proposed single save path". That path is decided now. Change these words so that the sentence names the single save path that this record decides, and leave the rest of the sentence as it is.
 
-On screen, at most 10 lines: the new head, the verdict, P-01 to P-04 each fixed, partly fixed or not fixed, the new findings by severity, the test counts at the base and at the head, and the answer to check 3.
+3. Second defect. The Context of record 0014 says that the tables of datasets and fields have no typed field for the grain of a dataset. At the commit that this Context names, the record type of a dataset has an optional text attribute for the grain. Read the record types of datasets and of fields at that commit with git show, not in the working copy, whose file is older. Then correct the sentence. It says what the dataset record has for the grain and whether anything in the code at that commit fills it, and that the field record has no attribute for a time role and no structured place for the valid values of a coded column.
+
+4. Change nothing else: no statement, no item of What Is Not Decided, no other record. If statement 14 of record 0014 or the item on who fills the grain no longer fits the corrected sentence, tell me and do not change it.
+
+At the stop
+- Run the status command and show its output. If it does not show the approval of the implement stage as the one that waits, stop there: no approval question and no approval command.
+- After the summary of the skill, show me both sentences in full, each as it was and as it is now, and what you read at that commit about the grain.
