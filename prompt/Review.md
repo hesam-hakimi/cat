@@ -1,40 +1,40 @@
-**Verdict: not ready to merge yet.** Five changes below, then I will approve.
+Pull request for ASKTD-99 ("Allow mock identity only in development"): first review. Read-only.
 
-Thanks for the careful work. The data contract and the checklist are clear, and the Chat answers the existing questions exactly as before.
+Rules
+- Do not change, commit or push anything in the application repository. Do not post to GitHub or Jira.
+- Check out the head of the pull request in a new detached worktree outside the existing working copies. Do not switch the branch of an existing working copy. Remove the worktree when you finish.
+- Do not open, print or search any environment file (.env or .env.*) in any folder. If a step needs a credential you do not have, skip it and say so.
+- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token.
+- Write the report to asktd-reviews/pr<N>-review.md and the comment draft to asktd-reviews/pr<N>-comment.md, where <N> is the number of the pull request.
 
-**Before merge**
+Find the pull request
+Find the open pull request that implements ASKTD-99: its title, branch or description names ASKTD-99, or it changes how mock identity is allowed. If there is none, stop and tell me. The author first put three Stories (ASKTD-99, ASKTD-101 and ASKTD-104) into one pull request and was asked to split it. If the pull request still holds changes for other Stories, review only the ASKTD-99 part and list the rest under check 1.
 
-1. **Keep this PR to the fallback lane's metadata**
-   - Now: besides the fallback-lane metadata, the PR adds 217 field rows, 3 table rows and 3 intents as draft Registry records in the seed files (`rrdw_meta_data.xlsx`, `field.json`, `table.json`, `intent_registry.json`). The seed becomes 7 datasets / 416 fields / 0 relationships. That breaks the Registry importer of PR 23, which accepts exactly 4 / 199 / 0, and these records carry the source schemas.
-   - Needed: take the draft Registry records out, together with the intents that only register them and the test expectations that changed with them. Deposits enters the Registry later, through the metadata import of ASKTD-73. If the Chat needs one of the intents, keep it and say why in the checklist. Also say in the checklist that `data/metadata/json/` is the Registry seed, and that the fallback lane reads Deposits from `deposits_dev_meta_data.xlsx` through the search index.
-   - Done when: the seed is back to main's 4 datasets / 199 fields / 0 relationships, and the Deposits question still answers on the fallback lane.
-   - Ref: P27-10, P27-04, P27-05, P27-06
+What the Story asks (ASKTD-99)
+Deliver:
+1. Mock identity is accepted only when the environment is development. Every other environment refuses it at start-up with a clear message, and so does a process whose environment label is missing or unknown.
+2. A test for each refusal, and a test that access-level testing in development still works.
+3. A short note in the runtime guide: what mock identity is for and where it works.
+Done when:
+- A start with mock identity outside development, or without an environment label, fails with a clear message.
+- In development the team can still test access levels with mock identity.
+Not in scope: the real sign-in; the access rules themselves.
+The Story comes from finding P1-07 of the review of pull request 23 (asktd-reviews/pr23-review.md); read that finding first.
 
-2. **Check access on the main Chat path too**
-   - Now: the primary ("available-data") lane builds its SQL store with no user context (`orchestrator.py` 3176-3177, `main.py` 47), and the SQL policy reports no violation when there is no context, for any table. A plain question such as "How many deposit transactions are there?" is answered there from a pre-aggregated legacy dataset, without any access check. The refusal evidence used `confirm_search_elsewhere` to force the fallback lane, so it does not cover this path. This was already on main, but I want it fixed here.
-   - Needed: pass the signed-in user's access context into this lane's SQL store, so that the same table check applies as on the fallback lane. Make sure the groups that use the demo questions have access to their datasets.
-   - Done when: tests show that on this lane a user with access gets the answer and a user without access is refused, with the refusal in the Audit Log; the plain phrasing, without `confirm_search_elsewhere`, is refused for a user without access; the existing demo questions still answer for a user with access; any other caller that still passes no context is listed in the gap table.
-   - Ref: P27-11, P3-03
+Check
+1. Scope. The pull request number, head and base. List the changed files in three groups: documentation, tests, application code. For each application code change: what changed and whether the Story needed it. Flag any change that belongs to another Story or to no Story.
+2. The rule. Where is mock identity decided (file and line)? Which setting turns it on, which environment labels allow it, where the label comes from, and what happens when it is missing? For each case, what happens at start-up: development with mock identity on; another label with it on; a missing or unknown label with it on; mock identity off. Is the refusal made at start-up, before any request is served? Can a request header turn mock identity on when the setting is off?
+3. Real sign-in. Is the path for a signed token unchanged? Show any change to authentication code outside the mock decision.
+4. Labels and real data. Which environment labels exist in the code and in the packaged configuration? Which label would an environment with real data get, for example SpruceX, and could it carry the development label and so accept mock identity? Report only.
+5. Tests. Does each refusal have a test, and is there a test that mock identity works in development? Run the new tests against the base code: do they fail there? Run the backend test suite as CI runs it (no real SQL Server, no model) on the base and on the head. Report passed, failed and skipped for both, every new failure, and each expected value that a test changed, old and new.
+6. Runtime guide. Is there a short note on what mock identity is for and where it works, and does it match the code?
+7. Other pull requests. List the files that this pull request and pull requests 23 and 27 both change, whether they conflict, and which should merge first.
+8. Checks. Name the checks of the pull request with their result at the head. If you cannot read them without a credential, say so.
 
-3. **Correct the personal-data column list**
-   - Now: in `docs/deposits/data-contract.md`, 9 of the 13 names listed as personal data for `dbo.deposit_account` are not columns of that table, and likely ones such as `customer_number` and `tax_country_code` are missing.
-   - Needed: rebuild the list from the table's actual 151 columns. In the same file, add the `sql_store.py` fix (the renamed `self.schema`) to the gap table.
-   - Done when: every listed name is a real column of the table, and the gap table lists the fix.
-   - Ref: P27-08, P27-02
+Report (asktd-reviews/pr<N>-review.md)
+A findings table: id (P<N>-01 and on), severity (Blocker, Major, Minor, Question), file and line, what you found, why it matters, what is needed, done when. Then the answers to checks 1 to 8. Mark each statement as verified (you ran or read it) or inferred.
 
-4. **Take the schema from the setting, not from a literal**
-   - Now: `scripts/build_deposits_dev_metadata.py` writes the literal "dbo" as the schema, both in its column query and in the rows that the Chat reads. It is right in the sandbox only by chance.
-   - Needed: read the schema from the same setting that `sql_store.py` reads (`AZURE_SQL_SCHEMA` / `SQL_SCHEMA`), never from the metadata.
-   - Done when: the script uses the value of the setting, and the checklist says so.
-   - Ref: P27-07
+Comment draft (asktd-reviews/pr<N>-comment.md)
+In the lead's voice, first person, to the author. First line: the verdict. Then "Before merge": a numbered list of what the author must do, each with a plain title without ids, what is wrong now, what is needed and done when, and at the end "Ref:" with the finding ids. Then "Can follow in another Story": a short list. At most 40 lines.
 
-5. **Say plainly how access was set up in the sandbox**
-   - I accept the script for the development sandbox: it uses the same repository and audit trail as the Access Management screens.
-   - Needed: one sentence in the checklist: in the sandbox the access was created with `configure_deposits_dev_access.py` instead of the screens; in SpruceX it is done in the screens.
-   - Ref: P27-01
-
-**Accepted as is**
-- The SQL audit sink and the Audit Log change stay in this PR, as recorded in the gap table. Ref: P27-03
-- Columns marked as personal data are not masked yet. That is fine in the sandbox with test data; real data waits for the masking decision in ASKTD-72. Ref: P27-09
-
-When these five are done, I will approve.
+On screen, at most 10 lines: the pull request number, the verdict (ready, ready after fixes, or not ready), the number of findings by severity, the most important findings, the test counts at the base and at the head, and the answers to checks 4 and 7.
