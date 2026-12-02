@@ -1,31 +1,41 @@
-**Verdict: not ready to merge yet.** Thanks for the locks; they are a good start. The review found the real cause of the two failing tests, and it is not the package versions. Four small changes, then I will approve.
+**Verdict: not ready to merge yet.** Thanks for keeping this PR to the inventory only; that is exactly what we agreed. The review found some gaps. Five changes, all in `docs/work/sqlite-inventory.md`, then I will approve.
 
 **Before merge**
 
-1. **Fix the two static-serving tests on Windows**
-   - Cause: on Windows, Starlette 1.10.0 gives the route the path `assets\app.js`. Our code in `api.py` (around lines 175-202) only accepts paths that start with `assets/`, so the cache header is missing and the missing-asset case returns 404. CI runs on Linux, where the path has `/`, so CI passes.
-   - Do: replace `\` with `/` in the path before the `assets/` checks in `api.py`.
-   - Test: add a small test that runs the same check with `assets\app.js` and expects the same result as with `assets/app.js`.
-   - Done when: `test_frontend_dist_serves_assets_and_spa_index_for_client_routes` and `test_missing_hashed_js_asset_returns_reload_module` pass on Windows and in CI, with no new failure.
-   - Ref: P-02
-
-2. **Correct the comments about CI**
-   - Now: `requirements-test.txt` says that CI compiles and uses the test lock. It does not: CI still installs through Pipenv.
-   - Do: remove that claim. Making CI and deployment use the locks will be a separate Story.
+1. **Do not call the live setting confirmed**
+   - Now: lines 53-64 use the component manifest as proof that the deployed app uses SQL Server. The manifest does not set application settings. The code default is SQL Server, but a process setting can still select `sqlite` (`config.py` line 320), and the packaged `config.yaml` (line 50) still has a SQLite path.
+   - Do: write three separate facts: (a) the code default is SQL Server; (b) the deployed app can still reach the SQLite tool if the process setting is `sqlite` and the fallback runs; (c) the live setting of the deployed app: not confirmed. We will confirm it before the first removal PR.
    - Ref: P-01
 
-3. **Use the lock in every install document**
-   - Now: `docs/developer/how_to_connect_open_ai.md` (line 194) still installs `requirements.txt`.
-   - Do: use `requirements.lock` or `requirements-test.lock` there, and check the other documents for the same command.
+2. **Add the 13 missing files**
+   - Frontend source (the `sql_sqlite` field, the SQLite debug panel, SQLite SQL in downloads): `App.jsx`, `ChatMessage.jsx`, `DebugPanels.jsx`, `DownloadButtons.jsx`, `utils/reportContent.js`.
+   - Frontend tests and fixtures: `App.test.jsx`, `ChatMessage.test.jsx`, `DebugPanels.test.jsx`, `test/messageFixtures.js`.
+   - The two built bundles in `src/frontend/build/assets/`. They are deployed: `MANIFEST.in` packages them and FastAPI serves them.
+   - The fallback callers `graph/primary.py` and `orchestrator_fallback.py`.
+   - Also write the full call chain: `/api/chat` → `handle_chat()` → `build_orchestrator()` → primary graph → fallback graph → `db_executor` → database tool. `build_orchestrator()` runs for each request, not once at start-up, and builds the SQLite tool only when the setting is `sqlite`.
+   - Ref: P-02
+
+3. **Mark the code that only tests call**
+   - `SQLGeneratorAgent`, `ResultInterpreterAgent` and `ErrorTriageAgent` are called only by `test_agent_and_tool_wrappers.py`. The fast path's `default_registry()` and `best_match()` are called only by `test_fastpath.py`; their imports in `orchestrator_fallback.py` are unused.
+   - Do: put them in their own rows as "test-only, no application caller", not as live code. `AzureOpenAITool.interpret_result()` stays live: the graph calls it.
+   - Ref: P-03
+
+4. **Say that the Registry stores are out of scope**
+   - Do: add one row: the Registry stores are handled by PR 23 and are not part of ASKTD-104.
    - Ref: P-04
 
-4. **Remove the word "hashed"**
-   - Now: `requirements.txt` calls the lock "hashed", but the locks have no hashes.
-   - Do: remove the word. Hashes can come later.
+5. **Give every use one final action**
+   - Do: for each row, write one action: convert to SQL Server, test with a fake connection, test on the real SQL Server in the sandbox, or delete. For the test-only code of item 3, write "to be decided by the lead".
+   - The two scripts `migrate_sqlite_to_sqlserver.py` and `compare_sqlite_sqlserver_counts.py` build their own connection string, so do not run them against SQL Server as they are. The review found no SQLite database to move, so plan to delete them with their SQLite tests. If you know of a SQLite database that still holds data we need, tell me first.
    - Ref: P-05
 
-**After the merge**
-- The two tests will be removed from the known-failures list of the Story workflow.
-- A separate Story will make CI and deployment install from the locks and record the versions that CI uses. Ref: P-01, P-03
+**After PR 23 merges: small PRs, in this order**
+1. Remove the SQLite setting, the adapter and the branch in `main.py`.
+2. Make the fallback contract T-SQL only (models, prompts, safety, retries, execution, serialization), in one PR.
+3. Frontend: remove the SQLite fields, panel and downloads, update the tests and rebuild the bundles.
+4. Delete the two scripts and their SQLite tests.
+5. Update fixtures and docs, and add a check that fails when SQLite comes back in code, configuration or dependencies.
 
-When these four are done, I will approve.
+The test-only code of item 3 waits for my decision.
+
+When the five items are done, I will approve.
