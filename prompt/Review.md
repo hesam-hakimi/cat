@@ -19,13 +19,14 @@ Done when:
 - A start with mock identity outside development, or without an environment label, fails with a clear message.
 - In development the team can still test access levels with mock identity.
 Not in scope: the real sign-in; the access rules themselves.
+Decision of the lead, 1 Dec 2026: SpruceX counts as development. It is a sandbox that is not publicly available, so mock identity may work there. Where the Story names SpruceX as an environment other than development, it is out of date; do not report that as a finding.
 The Story comes from finding P1-07 of the review of pull request 23 (asktd-reviews/pr23-review.md); read that finding first.
 
 Check
 1. Scope. The pull request number, head and base. List the changed files in three groups: documentation, tests, application code. For each application code change: what changed and whether the Story needed it. Flag any change that belongs to another Story or to no Story.
 2. The rule. Where is mock identity decided (file and line)? Which setting turns it on, which environment labels allow it, where the label comes from, and what happens when it is missing? For each case, what happens at start-up: development with mock identity on; another label with it on; a missing or unknown label with it on; mock identity off. Is the refusal made at start-up, before any request is served? Can a request header turn mock identity on when the setting is off?
 3. Real sign-in. Is the path for a signed token unchanged? Show any change to authentication code outside the mock decision.
-4. Labels and real data. Which environment labels exist in the code and in the packaged configuration? Which label would an environment with real data get, for example SpruceX, and could it carry the development label and so accept mock identity? Report only.
+4. Labels. Which environment labels exist in the code and in the packaged configuration? Does every label other than development, and a missing or unknown label, refuse mock identity? Which label does SpruceX get? If the repository has no configuration for SpruceX, say so. Report only.
 5. Tests. Does each refusal have a test, and is there a test that mock identity works in development? Run the new tests against the base code: do they fail there? Run the backend test suite as CI runs it (no real SQL Server, no model) on the base and on the head. Report passed, failed and skipped for both, every new failure, and each expected value that a test changed, old and new.
 6. Runtime guide. Is there a short note on what mock identity is for and where it works, and does it match the code?
 7. Other pull requests. List the files that this pull request and pull requests 23 and 27 both change, whether they conflict, and which should merge first.
