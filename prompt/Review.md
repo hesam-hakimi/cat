@@ -1,19 +1,31 @@
-/story-test ASKTD-77
+**Verdict: not ready to merge yet.** Thanks for the locks; they are a good start. The review found the real cause of the two failing tests, and it is not the package versions. Four small changes, then I will approve.
 
-If the line above did not load the skill story-test, load it now and follow it.
+**Before merge**
 
-Notes from the lead for this run. Where a note differs from the skill, the note wins, and the log entry says so.
+1. **Fix the two static-serving tests on Windows**
+   - Cause: on Windows, Starlette 1.10.0 gives the route the path `assets\app.js`. Our code in `api.py` (around lines 175-202) only accepts paths that start with `assets/`, so the cache header is missing and the missing-asset case returns 404. CI runs on Linux, where the path has `/`, so CI passes.
+   - Do: replace `\` with `/` in the path before the `assets/` checks in `api.py`.
+   - Test: add a small test that runs the same check with `assets\app.js` and expects the same result as with `assets/app.js`.
+   - Done when: `test_frontend_dist_serves_assets_and_spa_index_for_client_routes` and `test_missing_hashed_js_asset_returns_reload_module` pass on Windows and in CI, with no new failure.
+   - Ref: P-02
 
-1. This Story changes documents only: four decision records and the index of their folder. Write no test and no script. The stage checks by command and by reading.
+2. **Correct the comments about CI**
+   - Now: `requirements-test.txt` says that CI compiles and uses the test lock. It does not: CI still installs through Pipenv.
+   - Do: remove that claim. Making CI and deployment use the locks will be a separate Story.
+   - Ref: P-01
 
-2. It is a test after a correction. The test entries of 30 Nov 2026 in the log stand for what has not changed since. Test the difference of the folder of the records from the commit of the last test, a455efe28d3b64ac2c01521de3c56c3fdd11f68c, to HEAD.
+3. **Use the lock in every install document**
+   - Now: `docs/developer/how_to_connect_open_ai.md` (line 194) still installs `requirements.txt`.
+   - Do: use `requirements.lock` or `requirements-test.lock` there, and check the other documents for the same command.
+   - Ref: P-04
 
-3. Checks:
-   a. The seven statements that began "Decided by the lead:" at that commit are unchanged word for word. Each statement that began "Proposed:" at that commit has the same words now, apart from its label, except statement 5 of record 0016 and statement 9 of record 0017.
-   b. Each statement and each item of What Is Not Decided that the correction added or changed has the words of its entry in decisions.md.
-   c. No statement begins "Proposed:". No sentence of the four records calls a decided statement a proposal or a draft, leaves open what a statement decides, or contradicts a decided statement.
-   d. Where a sentence refers to a statement or to an item by its number, the number points to the one that it means.
-   e. Every type, table, Story and commit that a sentence added by the correction names exists, and what such a sentence says about the code holds at the commit that it names. Use git show and git grep at that commit, without a checkout, and get-story --print. Check in particular the sentence in the Context of record 0014 on typed fields against the record type of a dataset in the code: say whether that type has a place for the grain.
-   f. The status line of each record, the sentence above each list of statements and the index of the folder agree: accepted, with the dates of the lead's decisions.
+4. **Remove the word "hashed"**
+   - Now: `requirements.txt` calls the lock "hashed", but the locks have no hashes.
+   - Do: remove the word. Hashes can come later.
+   - Ref: P-05
 
-Before the approval question, show me: what does not hold in a to f, each with its record and line, or "all hold"; the answer on the grain; the result of the verification; and the output of the status command.
+**After the merge**
+- The two tests will be removed from the known-failures list of the Story workflow.
+- A separate Story will make CI and deployment install from the locks and record the versions that CI uses. Ref: P-01, P-03
+
+When these four are done, I will approve.
