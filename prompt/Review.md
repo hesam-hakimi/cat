@@ -1,41 +1,34 @@
-**Verdict: not ready to merge yet.** Thanks for keeping this PR to the inventory only; that is exactly what we agreed. The review found some gaps. Five changes, all in `docs/work/sqlite-inventory.md`, then I will approve.
+Pull request 25 (ASKTD-99, "Allow mock identity only in development"): second review, after the author's fixes. Read-only.
 
-**Before merge**
+Rules
+- Do not change, commit or push anything in the application repository. Do not post to GitHub or Jira.
+- Check out the new head in a new detached worktree outside the existing working copies. Do not switch the branch of an existing working copy. Remove the worktree when you finish.
+- Do not open, print or search any environment file (.env or .env.*) in any folder. If a step needs a credential you do not have, skip it and say so.
+- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token.
 
-1. **Do not call the live setting confirmed**
-   - Now: lines 53-64 use the component manifest as proof that the deployed app uses SQL Server. The manifest does not set application settings. The code default is SQL Server, but a process setting can still select `sqlite` (`config.py` line 320), and the packaged `config.yaml` (line 50) still has a SQLite path.
-   - Do: write three separate facts: (a) the code default is SQL Server; (b) the deployed app can still reach the SQLite tool if the process setting is `sqlite` and the fallback runs; (c) the live setting of the deployed app: not confirmed. We will confirm it before the first removal PR.
-   - Ref: P-01
+Before you start
+Read the first review, asktd-reviews/pr25-review.md. It was made at head db9d422. If the head of pull request 25 is still db9d422, stop and tell me.
 
-2. **Add the 13 missing files**
-   - Frontend source (the `sql_sqlite` field, the SQLite debug panel, SQLite SQL in downloads): `App.jsx`, `ChatMessage.jsx`, `DebugPanels.jsx`, `DownloadButtons.jsx`, `utils/reportContent.js`.
-   - Frontend tests and fixtures: `App.test.jsx`, `ChatMessage.test.jsx`, `DebugPanels.test.jsx`, `test/messageFixtures.js`.
-   - The two built bundles in `src/frontend/build/assets/`. They are deployed: `MANIFEST.in` packages them and FastAPI serves them.
-   - The fallback callers `graph/primary.py` and `orchestrator_fallback.py`.
-   - Also write the full call chain: `/api/chat` → `handle_chat()` → `build_orchestrator()` → primary graph → fallback graph → `db_executor` → database tool. `build_orchestrator()` runs for each request, not once at start-up, and builds the SQLite tool only when the setting is `sqlite`.
-   - Ref: P-02
+What the lead asked the author to fix
+1. Stop at start-up: with mock identity on, a non-development label, a missing label or an unknown label stops the application at start-up with a clear message, before /health can answer. Development, and mock identity off, still start. (P-01)
+2. No label means no mock identity: when the process sets no environment label, mock identity is refused, even when the packaged dev configuration is present. (P-02)
+3. SpruceX is allowed: on 1 Dec 2026 the lead decided that SpruceX counts as development, so the sprucex label accepts mock identity; a test and the runtime guide say so. (P-03)
+4. A real access-level test: requests with two different mock groups under a development label get different access, through the real mock request context and the access check. (P-04)
+The runtime guide must match the code on all three points: refusal at start-up, a missing label refused, SpruceX allowed.
 
-3. **Mark the code that only tests call**
-   - `SQLGeneratorAgent`, `ResultInterpreterAgent` and `ErrorTriageAgent` are called only by `test_agent_and_tool_wrappers.py`. The fast path's `default_registry()` and `best_match()` are called only by `test_fastpath.py`; their imports in `orchestrator_fallback.py` are unused.
-   - Do: put them in their own rows as "test-only, no application caller", not as live code. `AzureOpenAITool.interpret_result()` stays live: the graph calls it.
-   - Ref: P-03
+Check
+1. Scope. The new head and the base. Was the branch rebased on main or merged with it since db9d422? List the files changed since db9d422 and flag any change outside ASKTD-99.
+2. The four items and the guide. For each item, say fixed, partly fixed or not fixed, with file and line. Repeat the start-up table of the first review at the new head: development, another label, a missing label, an unknown label and sprucex, each with mock identity on, and then mock identity off. For each case: does start-up stop, with which message, and does /health answer?
+3. The sandbox label. After the fix of item 2, where does the development sandbox get an explicit label, so that mock identity still works there? If the label must come from a deployment setting outside the repository, say so and name the setting and the value it needs. Answer the same for SpruceX.
+4. The access-level test. Does it go through the real mock request context and the access check? In the disposable worktree only, make the mock groups stop reaching the access check, show that the test then fails, and discard that change.
+5. No regressions. Is the path for a signed token still unchanged? Can a request header still not turn mock identity on? With mock identity off, does start-up now refuse anything that a deployed application with today's settings would meet, for example a missing setting of the real sign-in? List everything that start-up now checks.
+6. Tests. Run the new and changed tests against the base code: do they fail there? Run the backend suite as CI runs it (no real SQL Server, no model) at the base and at the new head. Report passed, failed and skipped for both, every new failure, and each expected value that a test changed, old and new. The two static-serving tests in test_api_routes.py fail on Windows for a known reason, the Windows path separator, which pull request 28 handles; do not count them as new.
+7. Other pull requests. List the files that this pull request shares with pull requests 23, 27, 28 and 29, and whether they conflict.
 
-4. **Say that the Registry stores are out of scope**
-   - Do: add one row: the Registry stores are handled by PR 23 and are not part of ASKTD-104.
-   - Ref: P-04
+Report
+Add a section "Pass 2", with the date and the new head, at the end of asktd-reviews/pr25-review.md. Give the state of P-01 to P-04, then the new findings, numbered from P-05, each with severity (Blocker, Major, Minor, Question), file and line, what you found, what is needed and done when. Mark each statement as verified (you ran or read it) or inferred.
 
-5. **Give every use one final action**
-   - Do: for each row, write one action: convert to SQL Server, test with a fake connection, test on the real SQL Server in the sandbox, or delete. For the test-only code of item 3, write "to be decided by the lead".
-   - The two scripts `migrate_sqlite_to_sqlserver.py` and `compare_sqlite_sqlserver_counts.py` build their own connection string, so do not run them against SQL Server as they are. The review found no SQLite database to move, so plan to delete them with their SQLite tests. If you know of a SQLite database that still holds data we need, tell me first.
-   - Ref: P-05
+Comment draft
+Write asktd-reviews/pr25-comment-pass2.md in the lead's voice, first person, to the author, in simple and exact language. First line: the verdict (ready, or not ready yet). If anything remains: "Still needed", a numbered list, each item with a plain title without ids, what is wrong now, what to do and when it is done, and "Ref:" with the finding ids at its end. At most 30 lines. Do not ask the author to rebase; the lead decides the merge order.
 
-**After PR 23 merges: small PRs, in this order**
-1. Remove the SQLite setting, the adapter and the branch in `main.py`.
-2. Make the fallback contract T-SQL only (models, prompts, safety, retries, execution, serialization), in one PR.
-3. Frontend: remove the SQLite fields, panel and downloads, update the tests and rebuild the bundles.
-4. Delete the two scripts and their SQLite tests.
-5. Update fixtures and docs, and add a check that fails when SQLite comes back in code, configuration or dependencies.
-
-The test-only code of item 3 waits for my decision.
-
-When the five items are done, I will approve.
+On screen, at most 10 lines: the new head, the verdict, P-01 to P-04 each fixed, partly fixed or not fixed, the new findings by severity, the test counts at the base and at the head, and the answer to check 3.
