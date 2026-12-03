@@ -1,58 +1,39 @@
-Read-only: facts from the code about what the application needs from an environment, for the environment readiness list of ASKTD-80. This is a question about the code, not a stage of the Story workflow: no slash command, no gate, no log entry, no commit.
+A small pull request of its own: take an e-mail address and a host name out of two existing skills. It is not a Story stage: no slash command, no gate and no Story record.
 
-Limits
-- Change nothing in the application repository: no file, no setting, no commit, no branch switch, no install. Do not run the application or its tests. Other chats work in other worktrees; leave them alone.
-- The only network use is one git fetch of the default branch of origin. Read that commit with git show and git grep, so that the checked-out branch does not matter. Name the commit in your first line.
-- Never open, view, search, list or print an environment file, with any tool or command. Do not read a deployed setting and do not connect to any service.
-- Name settings, never their values. Write no host name, URL, e-mail address, token or name of a person.
-- Answer from the code, with the file for each statement. Where the code does not show something, write "not in the code". Give no recommendation.
-- Keep to the line limit of each part.
+The places are the ones of your finding on check 7 of the final re-check. Never repeat either value or a part of one: not in an answer, a file, a commit message or a branch name. The rule on environment files of my first message stands.
 
-A. What runs (at most 9 lines)
-1. Each process the application runs (API, UI, worker, scheduler, job): its entry point or start command, and how the UI reaches the browser (served by the backend, or on its own).
-2. Where a chat request runs the LangGraph graph: inside the API process, or in another service. Any call from the backend to another service of this application.
-3. Whether the graph is compiled with a checkpointer or another kind of persistence, and which.
-4. What must exist before the application starts with the packaged settings: database, tables, settings without a default, environment label.
+1. Fetch. Make a new branch from the head of the default branch, in a worktree of its own, named by the convention of the repository with the key ASKTD-79 and the words skills-cleanup. Change nothing in the other worktrees.
 
-B. Build and deployment (at most 9 lines)
-5. CI: each workflow or pipeline file, its trigger, and what it does (build, test, package, deploy), with the Python and Node versions.
-6. Every file that describes hosting or deployment: container file, web server or App Service configuration, start-up script, infrastructure code. If there is none, say so.
-7. The deployment artefact (wheel, container image or archive), and how it reaches the hosting as far as the repository shows.
+2. Read both skills in full, so that you know what each line with one of the values is for. Replace every occurrence in the two files so that the skill still tells a developer what to do:
+- the e-mail address: where the line needs the developer's own account, the setting or variable that the tracked files already name for it, or, if there is none, a placeholder in capital letters with one sentence on what to put there; where the line names an author or a contact, the role in place of the address;
+- the host name: the name of the setting or variable from which the tracked code or documentation reads that server, or, if there is none, a placeholder in capital letters with one sentence on where a developer gets the value.
+Change nothing else. If a skill needs a value as it stands, so that a placeholder would break it, leave that file unchanged, tell me in one line what the line is for, and go on with the other file.
 
-C. Model access (at most 8 lines)
-8. The client library that calls the model, the module that owns the calls, and the settings it reads.
-9. How it authenticates today: key, Entra token or managed identity.
-10. Whether it could call a gateway in place of an Azure OpenAI endpoint without a code change: is the base address a setting, can extra headers be sent, is the API version or the path fixed in code?
-11. Embeddings: where they are created, and which setting names the deployment.
+3. Check in the new worktree: neither value stands in a tracked file under .github/; the difference to the default branch is the two files only; git diff --check is clean. Then a report only: with git grep, so that only tracked files are read, the number of other tracked files in which each value stands, and their top folders.
 
-D. State of the application (at most 10 lines)
-12. SQL Server: the driver, how the connection is built and authenticated, and the settings. Anything that would not work on Azure SQL Database: cross-database names, server-level features, a fixed schema.
-13. Every other place that holds state: local files, blob or data lake storage, SQLite, memory that must survive a restart. One line each: what it is, the file, and whether two instances of the application could share it.
-14. Every cache: what it holds and where it lives. Whether a Redis client or a PostgreSQL driver is a declared dependency.
+4. One commit with the subject "ASKTD-79: take an e-mail address and a host name out of two skills". If a hook refuses the commit, do not bypass it: tell me its message and stop. Push the new branch without force. Open no pull request and write nothing else to GitHub or to Jira: I open the pull request in the browser.
 
-E. Data sources and search (at most 10 lines)
-15. Each route by which the Chat reads data today (SQL Server, Synapse, Databricks): the connector library, the settings, the authentication, and for Databricks whether the code needs a SQL warehouse or also accepts a cluster.
-16. Search: the service and library, each index by purpose, who creates and fills it (code, script or by hand), the authentication, and where its embeddings come from.
-17. Any code that crawls documents, reads SharePoint or builds a document index.
+5. Write the description of that pull request as an untracked file in the ignored folder where 04-pr-description.md lies, named 05-skills-cleanup-description.md, with the text below, word for word. Fill the three parts in round brackets and remove the brackets. The text must hold: where your result differs from one of its sentences, correct that sentence and tell me.
 
-F. Sign-in (at most 7 lines)
-18. The sign-in library and flow in the UI, and what the backend validates in a token.
-19. Where group or role information comes from: token claims or a directory call.
-20. The settings a new environment must set for sign-in, and what the code assumes about the address of the application.
+## For the reviewers
 
-G. Telemetry (at most 9 lines)
-21. LangSmith: the settings that switch tracing on; whether traces go directly to the LangSmith API or through OpenTelemetry; the declared versions of the langsmith, langchain, langgraph and opentelemetry packages.
-22. Where the content of a trace is built, and whether an allowlist or redaction runs before sending. What happens to the user's request when sending fails.
-23. Any code or test that reads a trace back from LangSmith.
-24. Other telemetry: log targets, metrics, any monitoring agent.
+This small pull request takes two values out of two existing skills: an e-mail address and the host name of a server. The final re-check of the Story workflow found them. Nothing else in the two skills changes.
 
-H. Settings (at most 8 lines)
-25. How settings are loaded, and in which order. How many settings exist, and which of them hold a secret.
-26. Any use of a key vault.
-27. The settings whose value must differ between environments, and the environment labels the code accepts.
+I ask the author of each skill to check one thing: that the skill still works for a developer with the new line.
 
-I. Outbound connections (at most 8 lines)
-28. Every kind of outbound connection the running application makes, one line each: the kind of target, the port if the code fixes it, and the setting that names the target.
+## What changed
 
-Output
-Plain text lines on screen, numbered as the questions, no code block, no table. Save the same lines as asktd-reviews/environment-facts.md. Last line: the commit you read.
+- (the first skill, by its folder name): (what the line holds now, in one sentence)
+- (the second skill, by its folder name): (what the line holds now, in one sentence)
+
+## How it was checked
+
+Neither value stands any more in the skills, agents and instructions of the repository, and the difference is these two files only. No skill was run.
+
+## What is not in it
+
+(One sentence on the other tracked files that hold the same values, from step 3, or: No other tracked file holds these values.)
+
+Ref: ASKTD-79
+
+Show me in at most 10 lines: the new branch and its commit; for each of the two files the new line; the results of step 3; the result of the push; the line count of the description file; and the result of git status --short in the new worktree.
