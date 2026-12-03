@@ -1,0 +1,35 @@
+Pull request 29 (ASKTD-104, "Remove SQLite from the rest of the application"): second review, after the author's fixes. Read-only.
+
+Rules
+- Do not change, commit or push anything in the application repository. Do not approve, merge or post anything on GitHub or Jira.
+- Check out the new head in a new detached worktree outside the existing working copies. Do not switch the branch of an existing working copy. Remove the worktree when you finish.
+- Do not open, print or search any environment file (.env or .env.*) in any folder. If a step needs a credential you do not have, skip it and say so.
+- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token.
+
+Before you start
+Read the first review. It is asktd-reviews/29/pr-review.md (its file name lost the number) and was made at head 009f1d5. If the head of pull request 29 is still 009f1d5, stop and tell me.
+
+What the lead asked the author to correct in docs/work/sqlite-inventory.md
+1. The live setting: do not call SQL Server "confirmed" on the strength of the component manifest. Say that the code default is SQL Server, that a process setting can still select sqlite, that the packaged config.yaml still holds a SQLite path, and that the live value is not confirmed. (P-01)
+2. The 13 missing files: the frontend SQLite response, debug panel and download path (5 source files, 4 tests or fixtures, and 2 tracked build bundles that are packaged and served), and the 2 fallback callers, graph/primary.py and orchestrator_fallback.py. Also: the tool is built for each request, not once at start-up. (P-02)
+3. Code that only tests call is listed as test-only, not live: the three agent wrappers, and the fast-path default_registry() and best_match(). (P-03)
+4. The Registry stores: say that they belong to pull request 23. (P-04)
+5. A final action for each use, including the migration and comparison scripts, which build their own connection strings and have no deletion step. (P-05)
+
+What changed on main
+Pull request 23 (the Registry) was merged into main on 2 December. Its four Registry stores use SQL Server only. The inventory must describe main as it is now.
+
+Check
+1. Scope. The new head and its base. List the commits and files changed since 009f1d5. Is it still only the inventory file? Flag any other change. Is the branch rebased on the current main?
+2. The five corrections. For each: fixed, partly fixed or not fixed, with the line in the inventory.
+3. Main after pull request 23. Search the current main for every use of SQLite, including anything that pull request 23 brought: settings, scripts, documents, ignore entries and tests. List each use that the inventory misses or now describes wrongly. Is the line on the Registry stores right for the current main?
+4. Final actions. Is the final action of each use right? For the code that only tests call (the agent wrappers and the fast path), the final action is the lead's decision; the inventory must not mark it for removal on its own.
+5. Merge. Does the head merge into the current main without conflict? Use git merge-tree and create no merge commit. If the pull request still changes only documentation, run no tests and say so.
+
+Report
+Add a section "Pass 2", with the date and the new head, at the end of asktd-reviews/29/pr-review.md: the state of P-01 to P-05, the answers to checks 1 to 5, and any new finding, numbered after the last id in the report, with severity (Blocker, Major, Minor, Question), file and line, what is needed and done when. Mark each statement as verified (you ran or read it) or inferred.
+
+Comment draft
+Write asktd-reviews/29/pr29-comment-pass2.md in the lead's voice, first person, to the author, in simple and exact language, at most 25 lines. First line: "Ready to merge", "Ready to merge after a rebase on main" or "Not ready yet". Then a numbered list of what is still needed, each item with a plain title, what to do and when it is done, and "Ref:" with the finding ids at its end. If a rebase is needed, make it the last item.
+
+On screen, at most 8 lines: the new head, whether it is rebased, the verdict, the state of the five corrections, the uses still missing, and the conflicts with main.
