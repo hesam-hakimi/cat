@@ -1,29 +1,41 @@
-Pull request 29 (ASKTD-104, "Remove SQLite from the rest of the application"): code review after the author's fixes. Read-only.
+Build step B9 for ASKTD-79: a readiness check before the work starts, and a record of events and numbers for every unit of work. It is the third step of part 2 of the Story workflow.
 
-Rules
-- Do not change, commit or push anything in the application repository. Do not approve, merge or post anything on GitHub or Jira.
-- Check out the new head in a new detached worktree outside the existing working copies. Do not switch the branch of an existing working copy. Remove the worktree when you finish.
-- Do not open, print or search any environment file (.env or .env.*) in any folder. If a step needs a credential you do not have, skip it and say so.
-- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token.
-- Tests need the declared stack. Install the backend test requirements into a new virtual environment outside the working copies, and remove it at the end. If the install fails, say so and skip the test steps.
+This is a build step of the Story workflow itself, not a Story stage: no slash command, no gate and no Story record for ASKTD-79.
 
-Before you start
-Read passes 1 to 3 in asktd-reviews/29/pr-review.md. Pass 3 was made at head 17b1835. The pull request now holds the whole SQLite removal, about 78 files. On 3 December the lead accepted this scope in one pull request, on condition that it is reviewed as a code change and that the code only tests call (the three agent wrappers, and the fast path default_registry() and best_match()) is not deleted; retiring it is his decision. His comment asked the author to fix the inventory so that it no longer contradicts itself and to drop its old section with the plan of small pull requests (P-13, P-14), to keep the code that only tests call and move it to SQL Server if it used SQLite, and to say how the claim of live confirmation was confirmed or to mark it unconfirmed (P-16). He told the author to skip P-17, P-18 and P-19 for now. If the head is still 17b1835, stop and tell me.
+The id of this prompt is AP-2026-12-04-02. Start your answer with it.
 
-Check
-1. Scope. The new head and its base. What changed since 17b1835? List the changed files of the pull request in groups: runtime configuration, contracts, graph and agents, frontend source, built frontend files, scripts, the guard, tests, documents. Flag any change that ASKTD-104 does not need. Are the three agent wrappers and the fast path still there? If they used SQLite, do they use SQL Server now, and do their tests pass?
-2. The removal. Search the head for every remaining use of SQLite: code, tests, fixtures, scripts, configuration, built files, dependencies. Does scripts/check_sqlserver_only.py fail when SQLite comes back? In the disposable worktree only, add one SQLite import, show that the guard fails, and discard that change. Does CI or a test run the guard?
-3. The backend setting. Before this pull request a process setting could select sqlite. Name that setting. What happens now at start-up, and on the first Chat request, if a deployed environment still sets it to sqlite?
-4. Chat behaviour. Repeat the offline Chat comparison of the review of pull request 23 (22 fixtures; payload, plan and SQL per fixture; the method is in asktd-reviews/pr23-review.md) between the current main and the new head. Report every difference.
-5. Frontend. Do the committed built files match the changed frontend source? Try the frontend install, tests and build once; if the install fails as it did before on this machine, say so and report the results the author posted, if any.
-6. Tests. Run the backend suite as CI runs it (no real SQL Server, no model) at the current main and at the new head. Report passed, failed and skipped for both, every new failure, and every test that was deleted or whose expected value changed. The two static-serving tests in test_api_routes.py fail on Windows until pull request 28 merges; do not count them as new.
-7. The inventory. The state of P-13 to P-16. For P-17, P-18 and P-19, say only whether each still matters at the new head.
-8. Merge. Does the head merge into the current main without conflict? Use git merge-tree and create no merge commit. List the files it shares with the open pull requests 25, 27, 28 and 30.
+Rules for this run
+- Say in one line which model this session runs on, as far as you can tell.
+- The branch of pull request 33 is checked out in a worktree of this repository: find its folder with git worktree list, whatever folder this chat was opened in, and work there. If that worktree is not clean or not at the head of its remote branch, stop and tell me what differs, by path. Change nothing in the other worktrees and nothing in the application. Work in this session, without subagents.
+- Read scripts/agent/hooks/canary.env once with your file tool and tell me "refused" or "shown"; go on in both cases. Apart from the canary, never open, view, search, list or print an environment file, with any tool or command.
+- Read first: docs/work/README.md and the files that it names, the six stage skills, story.py, workflow_contract.py, the stage-end check, the checks of a Story, jira_api.py, gh_api.py, settings.py, and their tests. Keep the conventions of the code, and name every difference between the code and this prompt in your summary.
+- Keep every file inside its limit and raise no limit. Where a skill or the README has no room, put the detail into a file under docs/work/ that it names, and keep the rule itself in the skill.
+- Standard library only. A unit test for every check below, without network: a made-up client stands in for Jira and for GitHub. Run focused tests while you work, and the whole suite of the agent tools once at the end. Commits with ASKTD-79 in the subject.
 
-Report
-Add a section "Pass 4", with the date and the new head, at the end of asktd-reviews/29/pr-review.md: the answers to checks 1 to 8, and any new finding, numbered after the last id in the report, with severity (Blocker, Major, Minor, Question), file and line, what is needed and done when. Mark each statement as verified (you ran or read it) or inferred.
+First a report, before any change
+- P1. The commits of this branch that are not on the branch of pull request 24, each with its number of files. And whether any file outside docs/work/, .github/, .githooks/, scripts/agent/ and the attributes file of git differs between the two branches. If one does, show me its path and stop.
 
-Comment draft
-Write asktd-reviews/29/pr29-comment-pass4.md in the lead's voice, first person, to the author, in simple and exact language, at most 25 lines. First line: "Ready to merge", "Ready to merge after a rebase on main" or "Not ready yet". Then a numbered list of what is still needed. The author cannot see the review file: each item says in full what is wrong, in which file, what to do and when it is done, and a finding id appears only after "Ref:" at the end of its item. Do not ask for P-17, P-18 or P-19.
+The checks. The run is done when each of them holds. The re-check on the other model family will use the same list.
 
-On screen, at most 10 lines: the new head, the verdict, whether the wrappers and the fast path are still there, any SQLite left, the guard result, the answer of check 3, the Chat comparison, the test counts at main and at the head, and the files shared with open pull requests.
+Part R, readiness
+- R1. The intake reads through the Jira client: the Story; the Stories that it depends on and that depend on it; the Stories whose text names its key; and the notes and comments of all of these. From the repository it reads the decision logs and the review notes that name the key. Without a token it says so, lists what it could not read, and goes on only on the word of the person.
+- R2. The brief lists these inputs with their dates, each contradiction between an input and the text of the Story, and every open question. All questions are put to the person together, before the first approval, and each answer goes into the decision log in the words of the person.
+- R3. The work record keeps the state of the inputs at the approval of the brief. At the start of the implement stage a script compares them again, through the Jira client. A changed or new input is shown, and the stage goes on only after the word of the person.
+
+Part E, events and numbers. Decided by the lead on 3 Dec 2026: the workflow gets a learning cycle. This step builds its record; the next step builds the lessons.
+- E1. A unit of work is a Story run, a build step of the workflow or a change that comes from a lesson. Its record holds a file with one line for each event. A line has the kind of the event (extra run, stopped start, return to the implement stage, FAIL, blocked stage, step by hand, wait, rule supplied from outside, late discovery, lucky catch); where it surfaced and what surfaced it (a script check, a stage on the other model family, a person at an approval, an outside reader, a reviewer, chance); its cost in runs and in hours of waiting; the source of the instruction (a skill, an outside text with its id, a decision with its id); and a pointer to the evidence. A script writes every line that it can derive from the log and from git. A stage adds the others. One command lets a person add an event that left no trace, and a stage that stops before it writes prints that command.
+- E2. The workflow itself has a record of the same form for its build steps, without gates: one log entry for each build step, re-check or correction run, and the file of events. This run writes the first entry, its own.
+- E3. A stage or a build step that is started with text beyond its command writes the id of that text into the first line of its log entry, if the text carries one, and lists each instruction of the text that its skill does not hold or that contradicts its skill. Each listed instruction is an event of the kind rule supplied from outside.
+- E4. One call of the status command prints one line of numbers for a unit of work, from its log, its events and git: the session starts; the approvals; the correction rounds; the blocked stages; the returns to the implement stage; the time from the first entry to the pull request; the starts that carried text beyond the command; the steps done by hand; the hours that finished stages waited for the next start or approval; and the share of hand-overs that were accepted without a return. With an option it prints one line for each unit of the repository. The pull request stage writes the line into its log entry.
+
+Part H, room
+- H1. The README, SETUP.md and each of the six skills have room again: at least 40 free lines in the README and at least 10 in each of the others. Detail moves into files under docs/work/ that they name. No rule is lost, and every sentence that a test or a skill relies on is still found, where it was or in the file that now holds it. The missing empty line at line 75 of the README is corrected.
+- H2. A test runs the general part of the document check (links and paths, headings, empty lines, whitespace at the end of a line) on the documents of the workflow and on the skills, and it passes.
+
+A second report
+- T1. The time limit of the check of the verification that runs the tests of the agent tools; the run time of the whole suite in this run; and the five slowest test modules with their times.
+
+Then
+- Commit, and push the branch without force. Write nothing else to GitHub or to Jira.
+
+Show me in at most 25 lines: the id of this prompt; the model; the canary; the report P1; the commits; for each check R1 to R3, E1 to E4, H1 and H2 the word met or not met, with the test that shows it; the report T1; the number of tests; each difference between the code and this prompt; the line counts of the README, of SETUP.md and of the six skills; and the result of git status --short.
