@@ -1,24 +1,19 @@
-Pull request 29 (ASKTD-104, "Remove SQLite from the rest of the application"): trial merge with the current main. Read-only.
+Read-only check for ASKTD-79: whether the open pull requests of the Story workflow still merge cleanly with the current default branch.
 
-Rules
-- Change nothing on the remote and nothing in the existing working copies. Do not approve, merge or post anything on GitHub or Jira.
-- Work only in a new detached worktree outside the existing working copies. A local merge commit there is allowed; push nothing and create no branch. Remove the worktree when you finish.
-- Do not open, print or search any environment file (.env or .env.*) in any folder. If a step needs a credential you do not have, skip it and say so.
-- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token.
-- For the tests, install the backend test requirements into a new virtual environment outside the working copies, as Pass 4 did, and remove it at the end. Do not install from the lock files: they need a newer Python than this machine has. If the install fails, say so and skip the test step.
-- This is a short check. Do not repeat the other checks of Pass 4.
+This is a check, not a Story stage and not a build step: no slash command, no gate and no entry in a record.
 
-Before you start
-Read "Pass 4" in asktd-reviews/29/pr-review.md. It was made at head 8e9aa9f, against main before pull request 28 was merged. Pull request 28 (ASKTD-101: two lock files, the lock generator, a script that restores the markers, their tests, and the path fix for asset paths) is in main now. The lead wants to know whether pull request 29 and the new main work together before he merges. If main does not contain pull request 28, stop and tell me. If the head of pull request 29 is no longer 8e9aa9f, say what changed since, and go on.
+The id of this prompt is AP-2026-12-04-04. Start your answer with it.
 
-Check
-1. Merge. Fetch. In the worktree, start from the current main and merge the head of pull request 29. Name both commits. If there is a conflict, list the files and stop.
-2. Shared files. List the files that both pull requests changed. For each, are both changes in the merged result?
-3. The guard. Run scripts/check_sqlserver_only.py and its test on the merged tree. Does anything that pull request 28 added make them fail?
-4. The locks. Does pull request 29 remove or change a Python dependency that requirements.lock or requirements-test.lock pins? If so, name it.
-5. Tests. Run the backend suite as CI runs it (no real SQL Server, no model) on the merged tree. Report passed, failed and skipped. Rerun every failing test alone, and say for each whether it also fails at the current main without the merge.
+Rules for this run
+- Change no file, no branch, no tag and no worktree, and write nothing to GitHub or to Jira. A fetch is allowed, and so are Git objects that no reference points to.
+- Compute each merge without a checkout, with git merge-tree. Only if this Git cannot do that, use one temporary detached worktree and remove it before you answer.
+- If a command is refused, try no other route: say in one line what was refused and which check it leaves open, and go on with the next check.
+- Never open, view, search, list or print an environment file, with any tool or command. Work in this session, without subagents.
 
-Report
-Add a section "Trial merge with main after pull request 28", with the date and both commits, at the end of asktd-reviews/29/pr-review.md: the answers to checks 1 to 5, each statement marked verified or inferred, and any new finding, numbered after the last id in the report, with severity (Blocker, Major, Minor, Question), file and line, what is needed and done when.
+The checks
+- G1. Fetch. Name the commit of the default branch of the remote, and say whether it holds pull request 28 and whether it holds pull request 29.
+- G2. For each of the pull requests 24, 26 and 33, and for the branch that holds commit dd4b951 if the remote has one: its head commit; how many commits of the default branch it does not hold; and whether a merge of the default branch with it is clean, or else the files in conflict. The remote keeps the head of pull request N as refs/pull/N/head. Say also whether the head of pull request 33 holds the head of pull request 24.
+- G3. If the default branch does not hold pull request 29: the merges of G2 once more for pull requests 24 and 33, on top of the merge of the default branch with the head of pull request 29.
+- G4. Pull request 29 takes SQLite out of the application, and its guard script scans the tree. Name each file that pull request 24 or 33 adds or changes and that contains the word sqlite in any case, and say from the code of the guard whether the guard would flag it; or say none.
 
-On screen, at most 8 lines: both commits, conflicts or none, the shared files in one line, the guard result, the answer on the locks, the test counts, every failure with its rerun result, and one verdict, "Safe to merge" or "Do not merge yet", with the reason.
+Show me in at most 16 lines: the id of this prompt; the answers to G1 to G4, with one line for each pull request; what was refused, or the word nothing; and for pull request 24 and for pull request 33 one verdict each: merges cleanly, or conflicts.
