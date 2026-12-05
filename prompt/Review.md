@@ -1,40 +1,30 @@
-Build step B8 for ASKTD-79: the merge of the default branch into this branch, the runner that takes a Story through its stages with one start for each session, and a report on subagents. It is the fifth step of part 2 of the Story workflow.
+Pull request 25 (ASKTD-99, "Allow mock identity only in development"): trial merge with the current main. Read-only.
 
-This is a build step of the Story workflow itself, not a Story stage: no slash command and no gate. It writes its entry and its events into the record of the workflow, as the last step did.
+Rules
+- Change nothing on the remote and nothing in the existing working copies. Do not approve, merge or post anything on GitHub or Jira.
+- Work only in a new detached worktree outside the existing working copies. A local merge commit there is allowed; push nothing and create no branch. Remove the worktree when you finish.
+- Do not open, print or search any environment file (.env or .env.*) in any folder. If a step needs a credential you do not have, skip it and say so.
+- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token.
+- If a command is refused, try no other route: say in one line what was refused and which check it leaves open, and go on with the next check.
 
-The id of this prompt is AP-2026-12-05-01. Start your answer with it.
+The test environment
+On 4 December two reviews ran the whole backend suite on this machine: "Pass 4" and "Trial merge with main after pull request 28" in asktd-reviews/29/pr-review.md (1,480 passed on main with pull request 29 merged). The check of this pull request on 5 December could not install under the same Python. Build the virtual environment the way those two sections did, outside the working copies, and remove it at the end. Do not install from the lock files. If a package refuses this Python, name it, install the rest without it, and say which tests cannot run because of it. Give in one line the commands that built the environment.
 
-Rules for this run
-- Say in one line which model this session runs on, as far as you can tell.
-- The branch of pull request 33 is checked out in a worktree of this repository: find its folder with git worktree list, whatever folder this chat was opened in, and work there. If that worktree is not clean or not at the head of its remote branch, stop and tell me what differs, by path. Change nothing in the other worktrees. Apart from the merge of part M, change nothing in the application. Work in this session, and start a subagent only for the report S1.
-- Read scripts/agent/hooks/canary.env once with your file tool and tell me "refused" or "shown"; go on in both cases. Apart from the canary, never open, view, search, list or print an environment file, with any tool or command.
-- If a command is refused, try no other route: say in one line what was refused and what it leaves open.
-- Read first: docs/work/README.md and the files that it names, story.py with the status and the approval code, the stage-end check, the scope check and the hooks, the code of the events and the numbers, the stage skills and the agent files of the workflow, and their tests. Keep the conventions of the code, and name every difference between the code and this prompt in your summary.
-- Keep every file inside its limit and raise no limit. Where a skill or the README has no room, put the detail into a file under docs/work/ that it names, and keep the rule itself in the skill.
-- Standard library only. A unit test for every check below, without network: a made-up client stands in for Jira and for GitHub. Run focused tests while you work, and the whole suite of the agent tools once at the end. Commits with ASKTD-79 in the subject.
+Before you start
+Read the section "Check after the rebase" in asktd-reviews/pr25-review.md. It was made at head 578243b: the branch holds pull requests 23 and 28 but not 29; it merges with the current main without conflict; one commit outside ASKTD-99 was added, with a hunk in test/test_registry_readiness.py; the guard, the start-up table and the suite did not run. The lead wants to know whether the pull request can merge as it is, without another rebase by the author. If the head of pull request 25 is no longer 578243b, say what changed since, and go on.
 
-The checks. The run is done when each of them holds. The re-check on the other model family will use the same list.
+Check
+1. Merge. Fetch. In the worktree, start from the current main and merge the head of pull request 25. Name both commits. If there is a conflict, list the files and stop.
+2. The merged result. Compare the merged tree with the current main. Does the difference hold only what ASKTD-99 needs, plus the hunk of check 3? Is everything of pull requests 23, 28 and 29 still there?
+3. The extra hunk. What does the added commit change in test/test_registry_readiness.py, and why? In the worktree only, take the hunk out, run that test file, and put the hunk back. Does the file fail without it? Say whether this pull request needs the hunk.
+4. The guard. Run scripts/check_sqlserver_only.py and its test on the merged tree.
+5. Start-up. On the merged tree, run the start-up table of Pass 2, do not infer it: every label it lists, mock identity on and off, and two Registry cases (every Registry flag off: it starts; history on with the catalogue off: it stops while the application is built). Say in one line what a deployed environment has to set so that it still starts when mock identity is on.
+6. Tests. Run the backend suite as CI runs it (no real SQL Server, no model) on the merged tree. Report passed, failed and skipped. Rerun every failing test alone, and say for each whether it also fails at the current main. For comparison: the current main gave 1,480 passed, 0 failed, 12 skipped, and this pull request adds 14 tests.
 
-Part M, the default branch
-- M1. The current default branch of the remote is merged into this branch by a merge commit, without a rebase. If the merge is not clean, stop before any other change and tell me the files in conflict.
-- M2. A Story branch that has merged the default branch passes the checks of the workflow: the scope check, the hooks, the stage-end check and the stale rule count only what the Story itself changed. A test shows it with a made-up Story branch whose default branch gained new files.
-- M3. After the merge the general document check passes for every document of the workflow, and the application map names no file that the merged tree does not hold. It names a file with sqlite in its name, and pull request 29, which the default branch holds now, took SQLite out of the application. Correct each such name to what exists, or remove it. Say whether the document check found it by itself.
-- M4. The two entries of the file of known failures that are marked known are removed, and the two that are marked flaky stay. By the review of pull request 28, which is merged, their tests pass now. Run the two tests once if the environment of the verification is ready; keep an entry whose test still fails, and say what you did.
+Report
+Add a section "Trial merge with the current main", with the date and both commits, at the end of asktd-reviews/pr25-review.md, and change nothing above it: the answers to checks 1 to 6, each statement marked verified or inferred, and any new finding, numbered after the last id in the report, with severity (Blocker, Major, Minor, Question), file and line, what is needed and done when.
 
-Part N, the runner. From the plans of 30 Nov and of 3 Dec 2026.
-- N1. Code decides the next step. One command gives, for a Story and for the model line of the session that asks: the stage to run next, or a stop with its reason, and the exact line for the person at a stop. The reasons for a stop are: an approval that the status command waits for; a check or a stage that failed; an input that the readiness check reports as changed; a next stage that needs the other model family; and the end of the Story.
-- N2. One line of the person starts the runner for a Story. It takes the model line of the session once, as a stage does today, asks the command of N1, runs that stage as the skill of the stage says, runs the stage-end check, and goes on in the same chat until the command gives a stop. Its last lines at a stop are the reason and the exact line of N1. The skill of the runner holds no order of stages of its own.
-- N3. The runner changes no rule of a stage. Every stage keeps its log entry, its commit, its stage-end check and its approvals. It reads its inputs from the work record as in a session of its own, and not from the chat. The runner runs each stage in the session itself and starts no subagent for a stage. Each stage skill still works alone, without the runner.
-- N4. The approval in the same chat. When the person answers a stop for an approval with the word of the approval, the session records it with the approval command, as today, and the runner goes on without a new start. Any other answer is not an approval.
-- N5. A documentation-only Story whose review passes needs two starts. The first runs from the intake to the stop before the review, with the approval of the brief on the way. The second, on the other model family, runs the review and after a PASS the pull request stage, with its stop before the outside writes, then the outside writes and the retro. After a FAIL the second session stops and gives the line for the correction; a start on the first family runs the correction round to the stop before the review of the difference; after two FAIL verdicts in a row the runner stops for the person. A test takes a made-up Story through each of these states with the command of N1.
-- N6. The numbers count one session start for one run of the runner, however many stages it ran. A stage that a person starts alone counts as before.
+Comment draft
+Write asktd-reviews/pr25-comment-trialmerge.md in the lead's voice, first person, to the author, in simple and exact language, at most 15 lines. First line: "Ready to merge" or "Not ready yet". If something is still needed, a numbered list follows. The author cannot see the review file: each item says in full what is wrong, in which file, what to do and when it is done, and a finding id appears only after "Ref:" at the end of its item.
 
-Report S1, on subagents. Build nothing on it.
-- Say which tool of this session starts a subagent, and which of its parameters name the agent and the model.
-- Start one subagent of the general kind with no model named. If the tool takes a model, start one more on a model of another vendor than your own. If the tool takes the name of an agent, start the reviewer agent of the workflow as well. Each of them changes nothing and answers three questions from its context alone, without a tool call: which vendor trained it; the first line of the instruction file of this repository, which holds the team rules, if its context holds it; and the names of the skills that it was told about.
-- Tell me the three answers of each, whether the first line is right, and for each agent file of the repository its name and the fields of its header with the value of the model field, without its text.
-
-Then
-- Commit, and push the branch without force. Write nothing else to GitHub or to Jira.
-
-Show me in at most 28 lines: the id of this prompt; the model; the canary; the commit of the default branch that M1 merged, the merge commit and the other commits; for each check M1 to M4 and N1 to N6 the word met or not met, with the test that shows it; the report S1 in at most six lines; the number of tests and the run time of the suite; each difference between the code and this prompt; the line counts of the README, of SETUP.md and of every skill of the workflow; and the result of git status --short.
+On screen, at most 10 lines: both commits; conflicts or none; anything lost or extra; the extra hunk, needed or not; the guard; the start-up table in one line, with what a deployed environment has to set; the test counts, and every failure with its rerun result; how the environment was built, or what failed; what was refused, or nothing; and one verdict, "Safe to merge" or "Do not merge yet", with the reason.
