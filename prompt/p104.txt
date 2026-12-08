@@ -1,35 +1,35 @@
-Pull request 29 (ASKTD-104, "Remove SQLite from the rest of the application"): second review, after the author's fixes. Read-only.
+Pull request 35 (ASKTD-73): re-check after the author's fixes, with a trial merge into the current main. Read-only.
 
 Rules
-- Do not change, commit or push anything in the application repository. Do not approve, merge or post anything on GitHub or Jira.
-- Check out the new head in a new detached worktree outside the existing working copies. Do not switch the branch of an existing working copy. Remove the worktree when you finish.
-- Do not open, print or search any environment file (.env or .env.*) in any folder. If a step needs a credential you do not have, skip it and say so.
-- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token.
+- Change nothing on the remote and nothing in the existing working copies. Do not approve, merge or post anything on GitHub or Jira.
+- Work only in a new detached worktree outside the existing working copies. A local merge commit there is allowed; push nothing and create no branch. Remove the worktree when you finish.
+- Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables. If a step needs a credential that you do not have, skip it and say so.
+- Never run a .sql script. Never run the import, its command or the seed importer in a mode that writes. Do not connect to a real SQL Server: read the integration tests instead of running them.
+- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token, and quote no row of an export file.
+- If a command is refused, try no other route: say in one line what was refused and which check it leaves open, and go on with the next check.
+
+The test environment
+Use the environment that the section "First review, second run" of asktd-reviews/asktd106-review.md names, if the requirements of the merged tree equal those it was built from. If not, build a new one the same way beside it and keep it too. Do not install from the lock files, and do not try the frontend install. Give in one line which environment you used.
 
 Before you start
-Read the first review. It is asktd-reviews/29/pr-review.md (its file name lost the number) and was made at head 009f1d5. If the head of pull request 29 is still 009f1d5, stop and tell me.
-
-What the lead asked the author to correct in docs/work/sqlite-inventory.md
-1. The live setting: do not call SQL Server "confirmed" on the strength of the component manifest. Say that the code default is SQL Server, that a process setting can still select sqlite, that the packaged config.yaml still holds a SQLite path, and that the live value is not confirmed. (P-01)
-2. The 13 missing files: the frontend SQLite response, debug panel and download path (5 source files, 4 tests or fixtures, and 2 tracked build bundles that are packaged and served), and the 2 fallback callers, graph/primary.py and orchestrator_fallback.py. Also: the tool is built for each request, not once at start-up. (P-02)
-3. Code that only tests call is listed as test-only, not live: the three agent wrappers, and the fast-path default_registry() and best_match(). (P-03)
-4. The Registry stores: say that they belong to pull request 23. (P-04)
-5. A final action for each use, including the migration and comparison scripts, which build their own connection strings and have no deletion step. (P-05)
-
-What changed on main
-Pull request 23 (the Registry) was merged into main on 2 December. Its four Registry stores use SQL Server only. The inventory must describe main as it is now.
+Read asktd-reviews/asktd73-review.md, with its section "Comment draft finished", and asktd-reviews/asktd73-comment.md: the thirteen items of the lead's comment, each with its "Done when". They were made at head 04ba2e8. The lead's three decisions of 7 December are in that section. Fetch. List the commits since that head, each with its subject, and the files that they change, in groups.
 
 Check
-1. Scope. The new head and its base. List the commits and files changed since 009f1d5. Is it still only the inventory file? Flag any other change. Is the branch rebased on the current main?
-2. The five corrections. For each: fixed, partly fixed or not fixed, with the line in the inventory.
-3. Main after pull request 23. Search the current main for every use of SQLite, including anything that pull request 23 brought: settings, scripts, documents, ignore entries and tests. List each use that the inventory misses or now describes wrongly. Is the line on the Registry stores right for the current main?
-4. Final actions. Is the final action of each use right? For the code that only tests call (the agent wrappers and the fast path), the final action is the lead's decision; the inventory must not mark it for removal on its own.
-5. Merge. Does the head merge into the current main without conflict? Use git merge-tree and create no merge commit. If the pull request still changes only documentation, run no tests and say so.
+1. Scope. What since 04ba2e8 goes beyond the thirteen items? Look at two things by name: the new component of labels with icons in the frontend, and the commit that calls itself a refactor for readability and performance. For each: what it changes, which item needs it, and whether it changes behaviour. Was any test removed or weakened? Name every new setting, route, package, script, table and column.
+2. The thirteen items. For each, against its own "Done when" in the comment: done, partly done or not done, with file, line and test. Item 12 waits for pull request 34: say only whether the branch holds the current main. Item 13 is the run in the development sandbox: say what the repository shows and what you cannot see.
+3. Mutation. For each behaviour of the thirteen items that now has a test, in the worktree only: undo the behaviour, show that the test fails, and put it back. Name every behaviour without a test.
+4. The save path. Do the upload and the new command both write only through the repository layer, name the Registry version that they read, and refuse a stale save, as decision record 0014 asks? Is it one import code for both, or two?
+5. The access path for local development. Is it gone: code, tests, setting and document? With sign-in off, does a user without the group get the same answers as on main?
+6. Records and storage. What changed since 04ba2e8 in the record types, in the stored form and in the SQL scripts? Does a Registry that was written before this pull request still load? Does anything create or alter a table?
+7. Merge. Say whether main has moved since 5fc8a72. In the worktree, start from the current main and merge the head of this pull request. Name both commits. If there is a conflict, list the files, say for each how to resolve it, skip checks 8 and 9 and say so. Then, as a second trial only, merge the head of pull request 34 into that tree and list the conflicts, because item 12 of the comment says that pull request 34 merges first. Resolve nothing there, and go back to the tree without pull request 34.
+8. Every flag off. On the merged tree, with every Registry setting unset, repeat the comparison of the first review between the current main and the merged tree: the routes and what they return, start-up, the configuration and the offline Chat comparison. Report every difference. Run scripts/check_sqlserver_only.py and its test.
+9. Tests. Run the backend suite as CI runs it (no real SQL Server, no model) on the merged tree. Report passed, failed and skipped. The first review had 1,623 passed, 0 failed and 13 skipped.
+10. The frontend, by reading. Do the committed build and the coverage file match the frontend source at the head, with the upload dialog and the new component in them? Does the built index name only files that exist? Which commit changed them last?
 
 Report
-Add a section "Pass 2", with the date and the new head, at the end of asktd-reviews/29/pr-review.md: the state of P-01 to P-05, the answers to checks 1 to 5, and any new finding, numbered after the last id in the report, with severity (Blocker, Major, Minor, Question), file and line, what is needed and done when. Mark each statement as verified (you ran or read it) or inferred.
+Add a section "Re-check after fixes", with the date and the head, at the end of asktd-reviews/asktd73-review.md, and change nothing above it: for each of the thirteen items done, partly done or not done, with file, line and test, each statement marked verified or inferred; the answers to checks 1 and 3 to 10; and every new finding, with the next free id.
 
 Comment draft
-Write asktd-reviews/29/pr29-comment-pass2.md in the lead's voice, first person, to the author, in simple and exact language, at most 25 lines. First line: "Ready to merge", "Ready to merge after a rebase on main" or "Not ready yet". Then a numbered list of what is still needed, each item with a plain title, what to do and when it is done, and "Ref:" with the finding ids at its end. If a rebase is needed, make it the last item.
+Write asktd-reviews/asktd73-comment-recheck.md so that the lead can post it as it is. In his voice, first person, to the author, in simple and exact language: short sentences and plain words. No salutation. At most 40 lines, with an empty line before each heading and each list. First line: "Ready to merge", "Ready to merge after fixes" or "Not ready yet". Then one line that names the items that are done, by their numbers in the first comment. Then "Before merge", a numbered list. An item of the first comment that is still open keeps its number and its title and says only what is still missing, in which file, and when it is done. A new finding is a new item. A finding id appears only after "Ref:" at the end of its item. The author cannot see the review file. Nothing about the review machine.
 
-On screen, at most 8 lines: the new head, whether it is rebased, the verdict, the state of the five corrections, the uses still missing, and the conflicts with main.
+On screen, at most 14 lines: the head, and the number of commits since 04ba2e8; whether main has moved, and the result of both trial merges; the thirteen items in three groups, done, partly done and not done, by their numbers; what goes beyond the thirteen items, with the labels component and the refactor in a few words each; any test removed or weakened; the mutations, and the behaviours without a test; the save path; every flag off, and the guard; the suite; the frontend files; what was refused, or nothing; each new finding in a few words; and one verdict, "Safe to merge" or "Do not merge yet", with the reason.
