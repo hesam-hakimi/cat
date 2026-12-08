@@ -1,22 +1,6 @@
-Pull request 36 (ASKTD-96): rewrite the comment draft for the lighter path that the lead chose on 8 December. Read-only.
+Thanks for the answers. I am closing this Story.
 
-Rules
-- Change nothing on the remote and nothing in the existing working copies. Do not approve, merge or post anything on GitHub or Jira.
-- Read nothing new: use asktd-reviews/asktd96-review.md and the present draft asktd-reviews/asktd96-comment.md. Create no worktree, install nothing, and run no build, no test and no query.
-- Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables.
-- In everything you write, use roles (the author, the lead), not names. Write no host name, storage address, server or pool name, URL, e-mail address or token.
+1. Where the metadata sits: answered by your answer 1. If it is not on ASKTD-70 yet, please add it there as the answer to point 8.
+2. The finding for ASKTD-73 moves to ASKTD-96. My review of pull request 36 asks you to say why the query gives 17 more rows for accounts and 2 more for transactions than the manual export. When you post that answer on ASKTD-96, please post it on ASKTD-73 as well.
 
-The lead's decision, 8 December
-Pull request 36 is not on the path of the January demo, and nothing in the application reads its three files. So it merges after three small fixes, and every other point of the review follows in a later Story.
-
-Comment draft
-Rewrite asktd-reviews/asktd96-comment.md so that the lead can post it as it is. In his voice, first person, to the author, in simple and exact language: short sentences and plain words. No salutation. At most 30 lines, with an empty line before each heading and each list. First line: "Ready to merge after fixes". Then "Before merge", a numbered list of three items. Each item starts with a title of a few plain words, then says what is wrong now and in which file, what to do, and when it is done; a finding id appears only after "Ref:" at the end of its item. The author cannot see the review file. The three items:
-- Pin the snapshot (P96-01). As in the present draft.
-- One short note in the folder (P96-03, P96-10, P96-07). It says what the files are, where they run, what they need as input, and how the result becomes the file that the import reads. It says that line 1 of each file is a notebook marker. It lists each output column with its header in the Excel export, or with the word "added". Done when a reader can run a file and get that file without asking.
-- Say why the counts differ (P96-02). The author's spreadsheet on ASKTD-95 compares all three tables: accounts have 163 rows from the query against 146 in the manual export, transactions 59 against 57, account fees 10 against 10. Done when a comment of the author on ASKTD-96 gives the reason for the 17 and for the 2, and for the few columns whose Default Data Treatment differs between the two sides. This item rests on the lead's comment on the Story.
-Then "Can follow in another Story", a short list: a step in the folder that repeats the count check (P96-02); more than one value for one column, where MAX keeps one value and the other is lost (P96-06); the lines commented out (P96-13); the underscores in the table filter (P96-09); the three constant columns. Then the two closing lines of the present draft.
-
-Report
-Add a section "Comment draft, lighter path", with the date, at the end of asktd-reviews/asktd96-review.md, and change nothing above it: the decision, and which findings moved from "Before merge" to the later Story.
-
-On screen, at most 6 lines: the titles of the three items; the points under "Can follow in another Story"; the number of lines of the draft; what was refused, or nothing; and one verdict on the draft: "Ready to post" or "Not complete", with the reason.
+The comparison file and the points on the script are handled in ASKTD-96.
