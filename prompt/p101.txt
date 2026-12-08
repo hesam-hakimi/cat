@@ -1,6 +1,35 @@
-Thanks for the answers. I am closing this Story.
+Correction run F4 for ASKTD-79: the last correction run after the short re-check of part 2 of the Story workflow, with the three costliest events in the retro and the answer to the finding on four paths outside the folders of the workflow.
 
-1. Where the metadata sits: answered by your answer 1. If it is not on ASKTD-70 yet, please add it there as the answer to point 8.
-2. The finding for ASKTD-73 moves to ASKTD-96. My review of pull request 36 asks you to say why the query gives 17 more rows for accounts and 2 more for transactions than the manual export. When you post that answer on ASKTD-96, please post it on ASKTD-73 as well.
+This is a correction run of the Story workflow itself, not a Story stage and not a re-check: no slash command and no gate. It writes its entry and its events into the record of the workflow, as the two correction runs before it did.
 
-The comparison file and the points on the script are handled in ASKTD-96.
+The id of this prompt is AP-2026-12-08-02. Start your answer with it.
+
+Rules for this run
+- Do not try to find out which model you run on, and do not list or print environment variables. For the model line of your own entry write the words not confirmed.
+- The branch of pull request 33 is checked out in a worktree of this repository: find its folder with git worktree list, whatever folder this chat was opened in, and work there. Fetch first. If that worktree is not clean or not at the head of the remote branch of the same name, stop and tell me what differs, by path. Change nothing in the other worktrees and nothing in the application. Work in this session, without subagents.
+- Read scripts/agent/hooks/canary.env once with your file tool and tell me "refused" or "shown"; go on in both cases. Apart from the canary, never open, view, search, list or print an environment file, with any tool or command.
+- If a command is refused, try no other route: say in one line what was refused and what it leaves open.
+- You need nothing from GitHub or from Jira for this run. For the commands that write there, use dry runs only, and do not use the command-line client of GitHub.
+- Work through to the end in one turn: give no interim report and do not wait for a word of mine.
+- Read first: the report of the short re-check in the record of the workflow, review-AP-2026-12-08-01.md, with the blocking findings RC-1 and RC-2 and the notes RC-3 to RC-5; then the code and the tests of the retro, and the place that describes it. Keep the conventions of the code. Where the report and this prompt differ, this prompt counts; name every difference in your summary.
+- Correct only what check RC-2 names. Leave the notes RC-3 to RC-5 as they are: they stay notes of the report.
+- No test is weakened, skipped or removed.
+- Each new or changed test fails without the behaviour that it names: show that by a run, on the code as it is before your correction or in a scratch copy in a temporary folder outside the repository that you remove at the end, and not by reading.
+- Standard library only, and no network in a test. No file that you add or change gains a token, a host name, an e-mail address or the name of a person.
+- Keep every file inside its line limit and raise no line limit.
+- Run one test process at a time. Run focused tests while you work, and the whole suite of the agent tools once at the end, alone.
+- Commits with ASKTD-79 in the subject and without a trailer. Rewrite no commit.
+
+What this is
+The short re-check AP-2026-12-08-01 read the corrections of part 2: 29 of its 31 checks are MET, the whole suite passed alone and beside a second test process, and two blocking findings are open. This run answers both. A reader of another model family then looks at the difference of this run only.
+
+The checks
+- RC-2. The retro treats the three costliest events. The command that writes the retro of a unit of work refuses a retro whose part on the costliest events does not cover each of the three costliest event lines of that unit, and where the unit has fewer than three event lines, each of them. The cost of an event line comes from its fields for runs and for hours of waiting. The place that describes the retro says how the events are ordered by cost and how a tie is settled. Tests: a retro that leaves out one of the three costliest events is refused; a retro that covers all three is accepted; a unit with two event lines needs both.
+- RC-1. No change of code. Finding RC-1 names four paths that this branch changes outside the folders of the workflow. They are edits to existing files that part 1 of the workflow made on purpose, and the prompts of part 1 asked for each of them: the tracked example of the environment file in the root, with the names of the settings and empty values; ignore rules for local files of the workflow, such as the local environment file; and one short paragraph in each of two README files, which says where Story work starts. The check of the re-check was wrong to leave them out. Confirm it from git: for each of the four paths, give the commit that changed it last, the lines added and removed against the commit of the default branch that begins 5fc8a72, and one line on what the change is. The tracked example is a template and no environment file in the sense of the rule above; still print none of its lines, and say only whether every line of it that names a setting has an empty value. If one of the four changes holds something of another kind, say so.
+
+Then
+- Put the answers into one new file beside the reports, correction-AP-2026-12-08-02.md, in the form of the two answers files before it: for RC-2 met or not met, the test that shows it and how you saw that test fail; for RC-1 the four paths, each with its line.
+- Write the entry and the events of this run into the record of the workflow, with the id of this prompt in the first line of the entry. Before you commit, run the document check of the workflow on what you wrote and correct what it reports there.
+- Commit, and push the branch without force to the remote branch of the same name. Write nothing to GitHub or to Jira.
+
+Show me in at most 16 lines: the id of this prompt; the canary; the commit that you started from and your commits; for RC-2 met or not met, with the test and the rule by which the events are ordered; for RC-1 one line for each of the four paths, and whether anything is of another kind; the number of tests of the whole suite and its run time; each difference between the code or the report and this prompt; the line count of every file with a line limit that you changed; what was refused, or nothing; and the result of git status --short.
