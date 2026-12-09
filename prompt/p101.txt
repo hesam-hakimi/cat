@@ -1,21 +1,25 @@
-Read-only check for ASKTD-79: whether pull request 33 still merges cleanly with the default branch after the default branch moved, and whether the new commits there touch anything that the Story workflow owns or names.
+Housekeeping step for ASKTD-77: the Story branch of pull request 26 takes in the default branch, with the one known conflict in the index of the decision records resolved so that every row survives.
 
-This is a check, not a Story stage and not a build step: no slash command, no gate and no entry in a record.
+This is not a Story stage and not a build step of the workflow: no slash command and no gate. It changes no decision record and nothing in the application.
 
-The id of this prompt is AP-2026-12-08-04. Start your answer with it.
+The id of this prompt is AP-2026-12-08-05. Start your answer with it.
 
 Rules for this run
-- Change no file, no branch, no tag and no worktree, and write nothing to GitHub or to Jira. A fetch is allowed, and so are Git objects that no reference points to.
-- Compute the merge without a checkout, with git merge-tree. For the suite of check H5 alone, use a scratch copy of the merged tree in a temporary folder outside the repository, and remove it before you answer.
-- Do not try to find out which model you run on, and do not list or print environment variables. Never open, view, search, list or print an environment file, with any tool or command. If a path that you have to name is an environment file or an example of one, name the path and print none of its lines.
-- If a command is refused, try no other route: say in one line what was refused and which check it leaves open, and go on with the next check.
-- Run one test process at a time: start no test while another test run is active. Work in this session, without subagents, and in one turn.
+- Do not try to find out which model you run on, and do not list or print environment variables. Never open, view, search, list or print an environment file, with any tool or command.
+- The head of pull request 26 is the Story branch of ASKTD-77. Find the worktree that has it checked out with git worktree list, whatever folder this chat was opened in, and work there. Fetch first. If no worktree holds that branch, or if its worktree is not clean or not at the head of the remote branch of the same name, stop and tell me what differs, by path. Change nothing in the other worktrees.
+- Write nothing to GitHub or to Jira. I change the base of the pull request on its page myself.
+- If a command is refused, try no other route: say in one line what was refused and what it leaves open.
+- Work in this session, without subagents, and in one turn: give no interim report. Do not run the whole suite of the agent tools.
 
-The checks
-- H1. Fetch. Name the commit of the default branch of the remote, and each merge that it holds since the commit that begins 5fc8a72, with its subject line.
-- H2. The head of pull request 33, which the remote keeps as refs/pull/33/head: its commit; how many commits of the default branch it does not hold; and whether a merge of the default branch with it is clean, or else the files in conflict.
-- H3. Every path that both sides changed since their merge base, and for each whether the two changes touch the same lines; or the word none.
-- H4. What the new commits of the default branch do to what the workflow owns or names. Name each path under .github/, .githooks/, scripts/agent/ or docs/work/ that they change. Name each path that the application map or the verification configuration of the workflow names, the known-failure entries included, and that no longer exists on the merged tree. And if they add or change a check that scans the whole tree, say from its code whether it would flag a file that pull request 33 adds or changes. For each of the three, a list or the word none.
-- H5. Only if H3 or H4 names a path: run the suite of the agent tools once on the merged tree, alone, and give the number of tests and the run time. Pull request 33 reported 550 tests. If they name none, do not run it and say so.
+What has to hold at the end
+- J1. The Story branch holds the head of the default branch of the remote, by one merge commit and without a rebase. Name both commits.
+- J2. The index of the decision records holds every row that either side had, each number once, in the order of the numbers. Apart from rows, no line of the index differs from the default branch.
+- J3. The four records 0014 to 0017 are byte for byte the files of the default branch. If one differs, change neither side: name it and say what differs, in one line.
+- J4. Against the default branch the merged Story branch differs only in the work record of the Story and in what J3 names. Name every other path.
+- J5. The checks that the workflow has for a Story branch after a merge of the default branch pass: the status command of the Story, the scope check and the document check. If the workflow describes how such a merge is recorded in the work record, follow it and name the place; if it describes nothing, write no entry.
 
-Show me in at most 14 lines: the id of this prompt; the answers to H1 to H5; what was refused, or the word nothing; and one verdict: merges cleanly and nothing of the workflow is touched, or else what has to be done before the merge.
+If a file other than the index is in conflict, abort the merge, change nothing, and tell me the paths.
+
+Commits with ASKTD-77 in the subject and without a trailer. Rewrite no commit. Push the branch without force to the remote branch of the same name.
+
+Show me in at most 14 lines: the id of this prompt; the worktree by its role and the two commits of J1; for each of J1 to J5 met or not met, with the reason where it is not met; the number of rows of the index before and after; your commits; each difference between the code or the documents of the workflow and this prompt; what was refused, or the word nothing; and the result of git status --short.
