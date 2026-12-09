@@ -1,25 +1,39 @@
-Housekeeping step for ASKTD-77: the Story branch of pull request 26 takes in the default branch, with the one known conflict in the index of the decision records resolved so that every row survives.
+Identity check from the development sandbox to the Databricks workspace with the managed identity of this machine, for ASKTD-76. Read-only.
 
-This is not a Story stage and not a build step of the workflow: no slash command and no gate. It changes no decision record and nothing in the application.
+This is a question about the environment, not a stage of the Story workflow: no slash command, no gate, no log entry, no commit.
 
-The id of this prompt is AP-2026-12-08-05. Start your answer with it.
+Why
+The network check of 8 December found the path from this machine to the workspace open: Databricks itself answers and asks for credentials. The application is to connect with a managed identity and with no stored secret. I want to know whether the workspace accepts the managed identity of this machine, and whether that identity can open a session on one cluster. Earlier the connection check of the application reported Denied (ASKTD-110); this run should show at which step that happens.
 
-Rules for this run
-- Do not try to find out which model you run on, and do not list or print environment variables. Never open, view, search, list or print an environment file, with any tool or command.
-- The head of pull request 26 is the Story branch of ASKTD-77. Find the worktree that has it checked out with git worktree list, whatever folder this chat was opened in, and work there. Fetch first. If no worktree holds that branch, or if its worktree is not clean or not at the head of the remote branch of the same name, stop and tell me what differs, by path. Change nothing in the other worktrees.
-- Write nothing to GitHub or to Jira. I change the base of the pull request on its page myself.
-- If a command is refused, try no other route: say in one line what was refused and what it leaves open.
-- Work in this session, without subagents, and in one turn: give no interim report. Do not run the whole suite of the agent tools.
+Limits
+- Run every command in your own terminal, on the machine where this chat works. Use no subagent.
+- Change nothing in the application repository: no file, no setting, no commit, no branch switch. Read no source file of the repository. Do not run the application or its tests. Other chats work in other worktrees; leave them alone.
+- Install nothing. Use a Python environment that already exists on this machine. You may list folders to find one; the environment of the application is a candidate.
+- The only credential is a Microsoft Entra ID token that the managed identity of this machine gives for the Azure Databricks resource, 2ff814a6-3304-4ab8-85cb-cd0e6f879c1d. Get it inside the script: with the azure.identity library if the environment has it, otherwise from the instance metadata endpoint of Azure. Keep it in memory only. Never print, log or store it or any part of it, do not decode it, and never pass it on a command line, in an environment variable or to another program. Never call the token endpoint from the shell. Look for no other credential, use no saved profile and no Databricks command-line tool, and do not ask me for a secret.
+- Never open, view, search, list or print an environment file, with any tool or command. Do not try to find out which model you run on, and do not list or print environment variables.
+- The only network use is what the checks below name: the instance metadata endpoint of Azure, and the one workspace host that I give you, on port 443. Go to the workspace directly, without the proxy; if that fails, try once through the proxy that the machine already uses and say so. At most three attempts for a check, each with a timeout of 20 seconds.
+- Change nothing in the workspace. Every call only reads, the only SQL statement is SELECT 1, no table is read, and no cluster is started, stopped or changed.
+- You write two files and nothing else: a small script in the temporary folder of the system, which you delete at the end, and the report. If a command or a write is refused, try no other route: say in one line what was refused and which check it leaves open, and go on with the next check.
+- In everything you write, on screen and in the report: no host name, no address, no URL, no id of the workspace, of the cluster or of the identity, and no name of a group, a cluster, a machine or a person. Give categories and counts only. The script prints only these, so that no name appears in the terminal output either.
 
-What has to hold at the end
-- J1. The Story branch holds the head of the default branch of the remote, by one merge commit and without a rebase. Name both commits.
-- J2. The index of the decision records holds every row that either side had, each number once, in the order of the numbers. Apart from rows, no line of the index differs from the default branch.
-- J3. The four records 0014 to 0017 are byte for byte the files of the default branch. If one differs, change neither side: name it and say what differs, in one line.
-- J4. Against the default branch the merged Story branch differs only in the work record of the Story and in what J3 names. Name every other path.
-- J5. The checks that the workflow has for a Story branch after a merge of the default branch pass: the status command of the Story, the scope check and the document check. If the workflow describes how such a merge is recorded in the work record, follow it and name the place; if it describes nothing, write no entry.
+First step
+Ask me for three values and wait: the server hostname of the workspace, the HTTP path of the cluster, and the client id of the managed identity of this machine. I paste them into the chat. Pass them to the script as arguments, write them into no file, and do not repeat them. The id of the cluster is the last part of the HTTP path.
 
-If a file other than the index is in conflict, abort the merge, change nothing, and tell me the paths.
+Checks
+- M1, environment. Which kind of Python environment you used, and whether it has the azure.identity library and the Databricks SQL connector. Answer: yes or no for each.
+- M2, token. Does the managed identity with that client id give a token for the Azure Databricks resource? Answer: yes or no. If no, the kind of failure: no metadata endpoint, no identity with that client id, timed out, other.
+- M3, workspace. Send one GET request with the token to the API call that returns the identity of the caller, the SCIM Me call. Answer: the status code. If 200: whether the identity is active, the number of its groups, whether it is in the group of workspace admins, and its entitlements. If not 200, the reason as one of these: identity not known to the workspace, token not accepted, network not allowed, other.
+- M4, cluster. Only after a 200 in M3. Send one GET request for that one cluster. Answer: the status code. If 200: its state; the minutes of inactivity before it terminates; its data security mode; whether it is assigned to a single user, yes or no; and whether its Spark configuration sets spark.databricks.passthrough.enabled, spark.databricks.acl.dfAclsEnabled and spark.databricks.cluster.profile, each with its value. Print no other key or value of the answer. If not 200, the reason: no permission on the cluster, not found, other.
+- M5, session. Only if the cluster is running and the environment has the Databricks SQL connector. Open one session on the cluster with the connector and the same token, run SELECT 1, and close it. Answer: connected, yes or no, and the time it took. If no, the kind of failure: no permission on the cluster, certificate not trusted, timed out, other.
+- A check that cannot run is reported as not run, with the reason.
 
-Commits with ASKTD-77 in the subject and without a trailer. Rewrite no commit. Push the branch without force to the remote branch of the same name.
+Verdict, one of these
+- Works: the managed identity opens a session on the cluster.
+- Accepted, session not tested: the workspace knows the identity. Say what stopped M5.
+- Accepted, no permission on the cluster.
+- Not accepted: the workspace does not know the identity, or refuses it.
+- No token: this machine gives no token for that client id.
+- Unclear, with the reason.
 
-Show me in at most 14 lines: the id of this prompt; the worktree by its role and the two commits of J1; for each of J1 to J5 met or not met, with the reason where it is not met; the number of rows of the index before and after; your commits; each difference between the code or the documents of the workflow and this prompt; what was refused, or the word nothing; and the result of git status --short.
+Output
+On screen, in at most 16 lines, plain text, no table and no code block: the line "Databricks identity check" with the date and time of the run; one line for each check with its answer; the verdict. Save the same lines as asktd-reviews/databricks-identity-check.md.
