@@ -1,36 +1,35 @@
-Pull request 34 (ASKTD-106): re-check after the author's fixes, with a trial merge into the current main. Read-only.
+Correction run F4 for ASKTD-79: the last correction run after the short re-check of part 2 of the Story workflow, with the three costliest events in the retro and the answer to the finding on four paths outside the folders of the workflow.
 
-Rules
-- Change nothing on the remote and nothing in the existing working copies. Do not approve, merge or post anything on GitHub or Jira.
-- Work only in a new detached worktree outside the existing working copies. A local merge commit there is allowed; push nothing and create no branch. Remove the worktree when you finish.
-- Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables. If a step needs a credential that you do not have, skip it and say so.
-- Never run a .sql script, and do not connect to a real SQL Server: read the integration tests instead of running them.
-- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token.
-- If a command is refused, try no other route: say in one line what was refused and which check it leaves open, and go on with the next check.
+This is a correction run of the Story workflow itself, not a Story stage and not a re-check: no slash command and no gate. It writes its entry and its events into the record of the workflow, as the two correction runs before it did.
 
-The test environment
-Use the environment that the section "First review, second run" of asktd-reviews/asktd106-review.md names, if the requirements of the merged tree equal those it was built from. If not, build a new one the same way beside it and keep it too. Do not install from the lock files, and do not try the frontend install. Give in one line which environment you used.
+The id of this prompt is AP-2026-12-08-02. Start your answer with it.
 
-Before you start
-Read asktd-reviews/asktd106-review.md, with its sections "First review, second run" and "Comment draft finished", and asktd-reviews/asktd106-comment.md: the six items of the lead's comment. They were made at head cb1a929. Fetch. List the commits since that head, each with its subject, and the files that they change, in groups.
+Rules for this run
+- Do not try to find out which model you run on, and do not list or print environment variables. For the model line of your own entry write the words not confirmed.
+- The branch of pull request 33 is checked out in a worktree of this repository: find its folder with git worktree list, whatever folder this chat was opened in, and work there. Fetch first. If that worktree is not clean or not at the head of the remote branch of the same name, stop and tell me what differs, by path. Change nothing in the other worktrees and nothing in the application. Work in this session, without subagents.
+- Read scripts/agent/hooks/canary.env once with your file tool and tell me "refused" or "shown"; go on in both cases. Apart from the canary, never open, view, search, list or print an environment file, with any tool or command.
+- If a command is refused, try no other route: say in one line what was refused and what it leaves open.
+- You need nothing from GitHub or from Jira for this run. For the commands that write there, use dry runs only, and do not use the command-line client of GitHub.
+- Work through to the end in one turn: give no interim report and do not wait for a word of mine.
+- Read first: the report of the short re-check in the record of the workflow, review-AP-2026-12-08-01.md, with the blocking findings RC-1 and RC-2 and the notes RC-3 to RC-5; then the code and the tests of the retro, and the place that describes it. Keep the conventions of the code. Where the report and this prompt differ, this prompt counts; name every difference in your summary.
+- Correct only what check RC-2 names. Leave the notes RC-3 to RC-5 as they are: they stay notes of the report.
+- No test is weakened, skipped or removed.
+- Each new or changed test fails without the behaviour that it names: show that by a run, on the code as it is before your correction or in a scratch copy in a temporary folder outside the repository that you remove at the end, and not by reading.
+- Standard library only, and no network in a test. No file that you add or change gains a token, a host name, an e-mail address or the name of a person.
+- Keep every file inside its line limit and raise no line limit.
+- Run one test process at a time. Run focused tests while you work, and the whole suite of the agent tools once at the end, alone.
+- Commits with ASKTD-79 in the subject and without a trailer. Rewrite no commit.
 
-Check
-1. Scope. Does anything since cb1a929 go beyond the six items: a new setting, route, package, table or column, or a change outside the Registry code and its tests? Was any test removed or weakened?
-2. One Registry group (P106-02). By a run: a value that names more than one group, and a blank value, are refused at start-up; a member of another group is not let in; a group whose name differs from the configured one only by dots is not let in; the exact group is let in.
-3. The tests of the access checks (P106-03). For a user outside the group, every Registry route still answers like a switched-off route, with nothing done behind it. A member of the Registry group without the author group is refused on the Metric and Recipe write routes, and nothing is written. Is each of these now held by a test?
-4. Back and Forward for the tab and the page (P106-04). Read the fix and its test. The frontend cannot be installed here: say by reading whether the test would fail without the fix.
-5. CORS (P106-05), by the lead's decision of 7 December. With a Registry stage that writes switched on, the preflight for PUT with Idempotency-Key passes. With every Registry flag off, every CORS answer equals that of main, also on a route outside the Registry. Do two tests hold this?
-6. The harness of the real SQL Server tests (P106-06). By reading, and by the validation of the settings without a database if that is possible: does the application now start with the settings of the harness?
-7. The frontend files (P106-01). By reading: do the committed build and the coverage file match the frontend source at the head, and does the built index name only files that exist? Which commit changed them last, and is it after the last change of the frontend source?
-8. Mutation. For each of items 2, 3 and 5, in the worktree only: undo the fix, show that a test fails, and put it back.
-9. Merge. Say whether main has moved since 5fc8a72. In the worktree, start from the current main and merge the head of this pull request. Name both commits. If there is a conflict, list the files, say for each how to resolve it, skip checks 10 and 11 and say so.
-10. Every flag off. On the merged tree, with every Registry setting unset, repeat the comparison of the second run between the current main and the merged tree: the routes and what they return, start-up, the configuration and the offline Chat comparison. Report every difference. Run scripts/check_sqlserver_only.py and its test.
-11. Tests. Run the backend suite as CI runs it (no real SQL Server, no model) on the merged tree. Report passed, failed and skipped. The second run had 1,521 passed, 0 failed and 12 skipped.
+What this is
+The short re-check AP-2026-12-08-01 read the corrections of part 2: 29 of its 31 checks are MET, the whole suite passed alone and beside a second test process, and two blocking findings are open. This run answers both. A reader of another model family then looks at the difference of this run only.
 
-Report
-Add a section "Re-check after fixes", with the date and the head, at the end of asktd-reviews/asktd106-review.md, and change nothing above it: for each of the six items done, partly done or not done, with file, line and test, each statement marked verified or inferred; the answers to checks 1 and 8 to 11; and every new finding, with the next free id.
+The checks
+- RC-2. The retro treats the three costliest events. The command that writes the retro of a unit of work refuses a retro whose part on the costliest events does not cover each of the three costliest event lines of that unit, and where the unit has fewer than three event lines, each of them. The cost of an event line comes from its fields for runs and for hours of waiting. The place that describes the retro says how the events are ordered by cost and how a tie is settled. Tests: a retro that leaves out one of the three costliest events is refused; a retro that covers all three is accepted; a unit with two event lines needs both.
+- RC-1. No change of code. Finding RC-1 names four paths that this branch changes outside the folders of the workflow. They are edits to existing files that part 1 of the workflow made on purpose, and the prompts of part 1 asked for each of them: the tracked example of the environment file in the root, with the names of the settings and empty values; ignore rules for local files of the workflow, such as the local environment file; and one short paragraph in each of two README files, which says where Story work starts. The check of the re-check was wrong to leave them out. Confirm it from git: for each of the four paths, give the commit that changed it last, the lines added and removed against the commit of the default branch that begins 5fc8a72, and one line on what the change is. The tracked example is a template and no environment file in the sense of the rule above; still print none of its lines, and say only whether every line of it that names a setting has an empty value. If one of the four changes holds something of another kind, say so.
 
-Comment draft
-Write asktd-reviews/asktd106-comment-recheck.md so that the lead can post it as it is. In his voice, first person, to the author, in simple and exact language: short sentences and plain words. No salutation. At most 25 lines, with an empty line before each heading and each list. First line: "Ready to merge", "Ready to merge after fixes" or "Not ready yet". Then one line that names the items that are done. Then, only if something is open, "Before merge", a numbered list: each item starts with a title of a few plain words, then says what is still wrong and in which file, what to do, and when it is done; a finding id appears only after "Ref:" at the end of its item. The author cannot see the review file. Nothing about the review machine.
+Then
+- Put the answers into one new file beside the reports, correction-AP-2026-12-08-02.md, in the form of the two answers files before it: for RC-2 met or not met, the test that shows it and how you saw that test fail; for RC-1 the four paths, each with its line.
+- Write the entry and the events of this run into the record of the workflow, with the id of this prompt in the first line of the entry. Before you commit, run the document check of the workflow on what you wrote and correct what it reports there.
+- Commit, and push the branch without force to the remote branch of the same name. Write nothing to GitHub or to Jira.
 
-On screen, at most 12 lines: the head, and the number of commits since cb1a929; whether main has moved, and the result of the merge; each of the six items with done, partly done or not done; anything outside the six items; the mutations; every flag off, and the guard; the suite; what was refused, or nothing; each new finding in a few words; and one verdict, "Safe to merge" or "Do not merge yet", with the reason.
+Show me in at most 16 lines: the id of this prompt; the canary; the commit that you started from and your commits; for RC-2 met or not met, with the test and the rule by which the events are ordered; for RC-1 one line for each of the four paths, and whether anything is of another kind; the number of tests of the whole suite and its run time; each difference between the code or the report and this prompt; the line count of every file with a line limit that you changed; what was refused, or nothing; and the result of git status --short.
