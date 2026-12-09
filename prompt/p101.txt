@@ -1,39 +1,35 @@
-Identity check from the development sandbox to the Databricks workspace with the managed identity of this machine, for ASKTD-76. Read-only.
+Read-only look at how code in other repositories connects to the Databricks workspace of the development sandbox, for ASKTD-76.
 
 This is a question about the environment, not a stage of the Story workflow: no slash command, no gate, no log entry, no commit.
 
 Why
-The network check of 8 December found the path from this machine to the workspace open: Databricks itself answers and asks for credentials. The application is to connect with a managed identity and with no stored secret. I want to know whether the workspace accepts the managed identity of this machine, and whether that identity can open a session on one cluster. Earlier the connection check of the application reported Denied (ASKTD-110); this run should show at which step that happens.
+The application of this project is to connect from this machine to a cluster of that workspace with a managed identity and no stored secret. The identity check of 8 December showed that the machine gets a token and that the workspace refuses the identity. The code search of GitHub finds other repositories that name the same workspace. I want to know how their code connects: with which library, with which kind of credential, to which compute, and from where, so that we can follow a way that already works or ask its owner.
 
 Limits
 - Run every command in your own terminal, on the machine where this chat works. Use no subagent.
-- Change nothing in the application repository: no file, no setting, no commit, no branch switch. Read no source file of the repository. Do not run the application or its tests. Other chats work in other worktrees; leave them alone.
-- Install nothing. Use a Python environment that already exists on this machine. You may list folders to find one; the environment of the application is a candidate.
-- The only credential is a Microsoft Entra ID token that the managed identity of this machine gives for the Azure Databricks resource, 2ff814a6-3304-4ab8-85cb-cd0e6f879c1d. Get it inside the script: with the azure.identity library if the environment has it, otherwise from the instance metadata endpoint of Azure. Keep it in memory only. Never print, log or store it or any part of it, do not decode it, and never pass it on a command line, in an environment variable or to another program. Never call the token endpoint from the shell. Look for no other credential, use no saved profile and no Databricks command-line tool, and do not ask me for a secret.
-- Never open, view, search, list or print an environment file, with any tool or command. Do not try to find out which model you run on, and do not list or print environment variables.
-- The only network use is what the checks below name: the instance metadata endpoint of Azure, and the one workspace host that I give you, on port 443. Go to the workspace directly, without the proxy; if that fails, try once through the proxy that the machine already uses and say so. At most three attempts for a check, each with a timeout of 20 seconds.
-- Change nothing in the workspace. Every call only reads, the only SQL statement is SELECT 1, no table is read, and no cluster is started, stopped or changed.
-- You write two files and nothing else: a small script in the temporary folder of the system, which you delete at the end, and the report. If a command or a write is refused, try no other route: say in one line what was refused and which check it leaves open, and go on with the next check.
-- In everything you write, on screen and in the report: no host name, no address, no URL, no id of the workspace, of the cluster or of the identity, and no name of a group, a cluster, a machine or a person. Give categories and counts only. The script prints only these, so that no name appears in the terminal output either.
+- Change nothing in the application repository: no file, no setting, no commit, no branch switch. Read no source file of it. Do not run the application or its tests. Other chats work in other worktrees; leave them alone.
+- Install nothing. Run none of the code that you read. Connect to no Databricks workspace, no storage and no database.
+- Read only the repositories that I give you, and only in these two ways: with a tool of this chat that reads repositories on GitHub, if the chat has one, or with git and the credential that git already uses on this machine. Do not sign in anywhere, and take no token from a file, a settings loader or a helper script. The only network use is the reading of these repositories.
+- With git, do not download a whole repository: one of them holds thousands of copies of the same files, in folders of archived versions and of model artifacts. Take a shallow clone without file contents into the temporary folder of the system, and then only the files that you search or read. Stop a step that runs longer than three minutes. Remove the clones at the end.
+- Never open, view, search, list or print an environment file, with any tool or command; this also holds inside the repositories that you read. Do not try to find out which model you run on, and do not list or print environment variables.
+- If a file that you read holds what looks like a secret (a token, a password, a key, a connection string with one), never print, copy, store or use it. Count it for P6 and go on.
+- You write the report and nothing else outside the temporary folder. If neither way can read a repository, or a command is refused, try nothing else: say in one line what was refused, and go on with the next repository.
+- Answer from what the files show. Where they do not show it, write cannot tell.
+- In everything you write, on screen and in the report: no host name, no address, no URL, no id, and no name of an organisation, a repository, a folder, a file, a cluster, a storage account, a server, a database or a person. Call the repositories R1, R2 and so on, in the order in which I give them.
 
 First step
-Ask me for three values and wait: the server hostname of the workspace, the HTTP path of the cluster, and the client id of the managed identity of this machine. I paste them into the chat. Pass them to the script as arguments, write them into no file, and do not repeat them. The id of the cluster is the last part of the HTTP path.
+Ask me for two things and wait: the server hostname of the workspace, and the repositories to read, at most four, each as organisation and name, the most useful first. I paste them into the chat. Write them into no file and do not repeat them. The repositories are on the GitHub server of origin. The id of the workspace is the long number in its hostname.
+
+What to read
+In each repository: the files that name the workspace by its hostname or its id and that build a connection to it, the code that they call for the credential, and the documents that say how to get access. Leave out archived copies, model artifacts and generated files. At most six files for one repository.
 
 Checks
-- M1, environment. Which kind of Python environment you used, and whether it has the azure.identity library and the Databricks SQL connector. Answer: yes or no for each.
-- M2, token. Does the managed identity with that client id give a token for the Azure Databricks resource? Answer: yes or no. If no, the kind of failure: no metadata endpoint, no identity with that client id, timed out, other.
-- M3, workspace. Send one GET request with the token to the API call that returns the identity of the caller, the SCIM Me call. Answer: the status code. If 200: whether the identity is active, the number of its groups, whether it is in the group of workspace admins, and its entitlements. If not 200, the reason as one of these: identity not known to the workspace, token not accepted, network not allowed, other.
-- M4, cluster. Only after a 200 in M3. Send one GET request for that one cluster. Answer: the status code. If 200: its state; the minutes of inactivity before it terminates; its data security mode; whether it is assigned to a single user, yes or no; and whether its Spark configuration sets spark.databricks.passthrough.enabled, spark.databricks.acl.dfAclsEnabled and spark.databricks.cluster.profile, each with its value. Print no other key or value of the answer. If not 200, the reason: no permission on the cluster, not found, other.
-- M5, session. Only if the cluster is running and the environment has the Databricks SQL connector. Open one session on the cluster with the connector and the same token, run SELECT 1, and close it. Answer: connected, yes or no, and the time it took. If no, the kind of failure: no permission on the cluster, certificate not trusted, timed out, other.
-- A check that cannot run is reported as not run, with the reason.
-
-Verdict, one of these
-- Works: the managed identity opens a session on the cluster.
-- Accepted, session not tested: the workspace knows the identity. Say what stopped M5.
-- Accepted, no permission on the cluster.
-- Not accepted: the workspace does not know the identity, or refuses it.
-- No token: this machine gives no token for that client id.
-- Unclear, with the reason.
+- P1, the reading. The way you read the repositories (a tool of the chat, or git), how many you read, and each one that you could not read, by its label, with the reason.
+- P2, one answer for each repository, in at most two lines: what the code is for, in a few words; the library that connects (Databricks SDK, Databricks SQL connector, Databricks Connect, REST calls, JDBC or ODBC, the command-line tool, none); the kind of credential (personal access token, managed identity, service principal with a secret, sign-in of a user with the Azure command-line tool, sign-in of a user in a browser, the default chain of the library with nothing given in the code, other, cannot tell); where the credential comes from (an environment variable, a secret store, a configuration profile, typed by the user, written in the code); the compute (a cluster, a SQL warehouse, a job run, none); how the work runs there (a SQL session, the command execution API, a submitted run, a notebook, other); where the code is meant to run (a machine of this sandbox, a personal machine, inside Databricks, a pipeline, cannot tell); and the month of the last commit.
+- P3, the closest example. Our case is an application on a machine of the sandbox, a cluster, and no stored secret. From the repository whose way is closest to it: the lines that build the client and make the first call, at most 8 lines, with every host, id, name and value replaced by a word in round brackets, and without any line that holds a secret.
+- P4, managed identity. Does any of the code use a managed identity or a service principal towards this workspace? Yes or no. If yes: which repository, and what the code or its documents show about how that identity got into the workspace.
+- P5, access. What the documents that you read say about how a person or an identity gets access to this workspace, in at most two lines.
+- P6, secrets. For each repository, by its label: the number of places where a file that you read holds what looks like a secret written in the code. No value.
 
 Output
-On screen, in at most 16 lines, plain text, no table and no code block: the line "Databricks identity check" with the date and time of the run; one line for each check with its answer; the verdict. Save the same lines as asktd-reviews/databricks-identity-check.md.
+On screen, in at most 26 lines, plain text, no table: the line "Databricks connection patterns" with the date and time of the run; then the answers P1 to P6 in this order, each starting with its id. Save the same lines as asktd-reviews/databricks-connection-patterns.md.
