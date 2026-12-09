@@ -1,35 +1,25 @@
-Read-only look at how code in other repositories connects to the Databricks workspace of the development sandbox, for ASKTD-76.
+Housekeeping step for ASKTD-77: the Story branch of pull request 26 takes in the default branch, with the one known conflict in the index of the decision records resolved so that every row survives.
 
-This is a question about the environment, not a stage of the Story workflow: no slash command, no gate, no log entry, no commit.
+This is not a Story stage and not a build step of the workflow: no slash command and no gate. It changes no decision record and nothing in the application.
 
-Why
-The application of this project is to connect from this machine to a cluster of that workspace with a managed identity and no stored secret. The identity check of 8 December showed that the machine gets a token and that the workspace refuses the identity. The code search of GitHub finds other repositories that name the same workspace. I want to know how their code connects: with which library, with which kind of credential, to which compute, and from where, so that we can follow a way that already works or ask its owner.
+The id of this prompt is AP-2026-12-08-05. Start your answer with it.
 
-Limits
-- Run every command in your own terminal, on the machine where this chat works. Use no subagent.
-- Change nothing in the application repository: no file, no setting, no commit, no branch switch. Read no source file of it. Do not run the application or its tests. Other chats work in other worktrees; leave them alone.
-- Install nothing. Run none of the code that you read. Connect to no Databricks workspace, no storage and no database.
-- Read only the repositories that I give you, and only in these two ways: with a tool of this chat that reads repositories on GitHub, if the chat has one, or with git and the credential that git already uses on this machine. Do not sign in anywhere, and take no token from a file, a settings loader or a helper script. The only network use is the reading of these repositories.
-- With git, do not download a whole repository: one of them holds thousands of copies of the same files, in folders of archived versions and of model artifacts. Take a shallow clone without file contents into the temporary folder of the system, and then only the files that you search or read. Stop a step that runs longer than three minutes. Remove the clones at the end.
-- Never open, view, search, list or print an environment file, with any tool or command; this also holds inside the repositories that you read. Do not try to find out which model you run on, and do not list or print environment variables.
-- If a file that you read holds what looks like a secret (a token, a password, a key, a connection string with one), never print, copy, store or use it. Count it for P6 and go on.
-- You write the report and nothing else outside the temporary folder. If neither way can read a repository, or a command is refused, try nothing else: say in one line what was refused, and go on with the next repository.
-- Answer from what the files show. Where they do not show it, write cannot tell.
-- In everything you write, on screen and in the report: no host name, no address, no URL, no id, and no name of an organisation, a repository, a folder, a file, a cluster, a storage account, a server, a database or a person. Call the repositories R1, R2 and so on, in the order in which I give them.
+Rules for this run
+- Do not try to find out which model you run on, and do not list or print environment variables. Never open, view, search, list or print an environment file, with any tool or command.
+- The head of pull request 26 is the Story branch of ASKTD-77. Find the worktree that has it checked out with git worktree list, whatever folder this chat was opened in, and work there. Fetch first. If no worktree holds that branch, or if its worktree is not clean or not at the head of the remote branch of the same name, stop and tell me what differs, by path. Change nothing in the other worktrees.
+- Write nothing to GitHub or to Jira. I change the base of the pull request on its page myself.
+- If a command is refused, try no other route: say in one line what was refused and what it leaves open.
+- Work in this session, without subagents, and in one turn: give no interim report. Do not run the whole suite of the agent tools.
 
-First step
-Ask me for two things and wait: the server hostname of the workspace, and the repositories to read, at most four, each as organisation and name, the most useful first. I paste them into the chat. Write them into no file and do not repeat them. The repositories are on the GitHub server of origin. The id of the workspace is the long number in its hostname.
+What has to hold at the end
+- J1. The Story branch holds the head of the default branch of the remote, by one merge commit and without a rebase. Name both commits.
+- J2. The index of the decision records holds every row that either side had, each number once, in the order of the numbers. Apart from rows, no line of the index differs from the default branch.
+- J3. The four records 0014 to 0017 are byte for byte the files of the default branch. If one differs, change neither side: name it and say what differs, in one line.
+- J4. Against the default branch the merged Story branch differs only in the work record of the Story and in what J3 names. Name every other path.
+- J5. The checks that the workflow has for a Story branch after a merge of the default branch pass: the status command of the Story, the scope check and the document check. If the workflow describes how such a merge is recorded in the work record, follow it and name the place; if it describes nothing, write no entry.
 
-What to read
-In each repository: the files that name the workspace by its hostname or its id and that build a connection to it, the code that they call for the credential, and the documents that say how to get access. Leave out archived copies, model artifacts and generated files. At most six files for one repository.
+If a file other than the index is in conflict, abort the merge, change nothing, and tell me the paths.
 
-Checks
-- P1, the reading. The way you read the repositories (a tool of the chat, or git), how many you read, and each one that you could not read, by its label, with the reason.
-- P2, one answer for each repository, in at most two lines: what the code is for, in a few words; the library that connects (Databricks SDK, Databricks SQL connector, Databricks Connect, REST calls, JDBC or ODBC, the command-line tool, none); the kind of credential (personal access token, managed identity, service principal with a secret, sign-in of a user with the Azure command-line tool, sign-in of a user in a browser, the default chain of the library with nothing given in the code, other, cannot tell); where the credential comes from (an environment variable, a secret store, a configuration profile, typed by the user, written in the code); the compute (a cluster, a SQL warehouse, a job run, none); how the work runs there (a SQL session, the command execution API, a submitted run, a notebook, other); where the code is meant to run (a machine of this sandbox, a personal machine, inside Databricks, a pipeline, cannot tell); and the month of the last commit.
-- P3, the closest example. Our case is an application on a machine of the sandbox, a cluster, and no stored secret. From the repository whose way is closest to it: the lines that build the client and make the first call, at most 8 lines, with every host, id, name and value replaced by a word in round brackets, and without any line that holds a secret.
-- P4, managed identity. Does any of the code use a managed identity or a service principal towards this workspace? Yes or no. If yes: which repository, and what the code or its documents show about how that identity got into the workspace.
-- P5, access. What the documents that you read say about how a person or an identity gets access to this workspace, in at most two lines.
-- P6, secrets. For each repository, by its label: the number of places where a file that you read holds what looks like a secret written in the code. No value.
+Commits with ASKTD-77 in the subject and without a trailer. Rewrite no commit. Push the branch without force to the remote branch of the same name.
 
-Output
-On screen, in at most 26 lines, plain text, no table: the line "Databricks connection patterns" with the date and time of the run; then the answers P1 to P6 in this order, each starting with its id. Save the same lines as asktd-reviews/databricks-connection-patterns.md.
+Show me in at most 14 lines: the id of this prompt; the worktree by its role and the two commits of J1; for each of J1 to J5 met or not met, with the reason where it is not met; the number of rows of the index before and after; your commits; each difference between the code or the documents of the workflow and this prompt; what was refused, or the word nothing; and the result of git status --short.
