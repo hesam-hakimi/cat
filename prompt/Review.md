@@ -1,37 +1,33 @@
-Write a small sample test for the Databricks connection with the managed identity of this machine, and run it once, for ASKTD-76. Read-only towards the repository and the workspace.
+Pull request 35 (ASKTD-73): finish the comment of round 3 with the lead's three decisions of 9 December on the new findings. Read-only.
 
-This is a question about the environment, not a stage of the Story workflow: no slash command, no gate, no log entry, no commit.
+Rules
+- Change nothing on the remote and nothing in the existing working copies. Do not approve, merge or post anything on GitHub or Jira.
+- Read the head of pull request 35 and main with git commands only (fetch, log, show, ls-tree, grep, diff). Create no worktree, install nothing, and run no build and no test.
+- Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables.
+- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token.
+- If a command is refused, try no other route: say in one line what was refused and what it leaves open, and go on.
 
-Why
-We asked the team that owns the Databricks workspace of the sandbox to add the managed identity of this machine to the workspace. They may want to read the code behind our finding and run it themselves. The checks of 8 December used temporary scripts that were deleted. I need one small sample file, in the shape of the other samples in the documentation of the sandbox, that I can send to them as it is. Today it should show the refusal of the workspace; after the identity is added, the same file confirms that the connection works.
+Before you start
+Use the folder of review files that round 3 used. Read the section "Re-check after fixes, round 3" of asktd-reviews/asktd73-review.md and the draft asktd-reviews/asktd73-comment-recheck-3.md. If the head has moved since round 3, say what changed and go on.
 
-Limits
-- Run every command in your own terminal, on the machine where this chat works. Use no subagent.
-- Change nothing that git tracks in the application repository: no file, no setting, no commit, no branch switch. Read no source file of it. Do not run the application or its tests. Other chats work in other worktrees; leave them alone.
-- Install nothing.
-- You write two files and nothing else, both into the folder of review notes that exists: the folder named asktd-reviews that holds the file databricks-identity-check.md. Find it, whatever folder this chat was opened in; you may list folders for that. Create no such folder anywhere else. If you do not find it, stop and tell me.
-- The only credential is a Microsoft Entra ID token that the managed identity of this machine gives for the Azure Databricks resource, inside the sample and in memory only. Never print, log or store it or any part of it, do not decode it, and never pass it on a command line, in an environment variable or to another program. Never call the token endpoint from the shell. Look for no other credential, run the sample with no other credential, use no saved profile and no Databricks command-line tool, and do not ask me for a secret.
-- Never open, view, search, list or print an environment file, with any tool or command. Do not try to find out which model you run on, and do not list or print environment variables.
-- The only network use is what the sample does: the instance metadata endpoint of Azure, and the one workspace host that I give you, on port 443.
-- Change nothing in the workspace. Every call only reads, the only SQL statement is SELECT 1, no table is read, and no cluster is started, stopped or changed.
-- If a command or a write is refused, try no other route: say in one line what was refused and what it leaves open.
-- In the two files and in everything you write on screen: no host name, no address, no id of the workspace, of the cluster or of the identity, and no name of a group, a cluster, a machine, a sandbox or a person.
+The lead's decisions of 9 December
+- P73-21, the new local setting that grants every dataset: it leaves this pull request, with its code, its tests and its lines in the documents. Local work uses mock identity with the groups that it needs, as decided on 7 December for the local access path. One access rule stays.
+- P73-20, the Recipe builders: the change leaves this pull request. The roster of builders, and the choice of a builder for a new Recipe, are again as on main. The Story says that any change to Metrics or Recipes is not in its scope; which builders a new Recipe may use is the work of ASKTD-83 and ASKTD-84.
+- P73-22, retiring records on save: the rule stays only for the fields and the metadata columns of a dataset, with a test. For datasets and relationships it leaves this pull request: a save retires and reactivates neither of them, and behaves for them as on main. The test whose strict guard was loosened gets its guard back. The Story asks only for a test of a removed column, and it says that the import never creates, edits or drops a relationship; to deactivate a relationship is the work of ASKTD-82.
 
-First step
-Ask me for three values and wait: the server hostname of the workspace, the HTTP path of the cluster, and the client id of the managed identity of this machine. I paste them into the chat. Pass them to the sample as arguments, write them into no file, and do not repeat them.
+Changes to the draft
+Rewrite asktd-reviews/asktd73-comment-recheck-3.md so that the lead can post it as it is. Keep its voice and its form, and keep the blocks of items 1, 3, 6, 7, 14 and 13 as they are, with these changes only:
+1. The line under "Not ready yet". Name items 2, 4, 5, 8, 9, 10, 11, 12 and 15 as done. Then say that the items below are open, that the three new commits do not touch them, and that this comment lists everything that is open, so that the author needs no earlier list. Ask him to take the items in the order below, with item 13 last.
+2. Item 1. Build: the stop holds in the dry run and in the applied run, and the setting with one schema for every table does not stand in for a missing binding. Done when, one more line: a test shows that the check of the physical table reads the schema that the binding names.
+3. Item 3. If the description of a dataset or the business term of a field changes the stored form, say that the change comes as a script that a person applies, and that the code creates and alters no table.
+4. The three new findings become items 16, 17 and 18, after item 14 and before item 13, each with a plain title and the parts Now, Build, Done when and Ref. A finding id stands only after "Ref:". Each block gives the decision as an instruction, not as a question, with its reason in one line:
+- 16, the Recipe builders (P73-20). Build: take the change out. Done when: the roster of builders and the tests of the Recipes are as on main.
+- 17, the local setting that grants every dataset (P73-21). Build: take it out, and use mock identity for local work. Done when: no setting gives a caller a dataset outside the caller's groups, and the tests that came with the setting are gone.
+- 18, retiring records on save (P73-22). Build: keep the rule for fields and metadata columns only; for datasets and relationships the save behaves as on main; put the strict guard back. Done when: a test shows that the field of a removed column is retired and that a later import with the column brings it back; a test shows that a save retires no dataset and no relationship; the loosened test has its strict guard again.
+5. Close with one line that asks the author to write on the pull request when all of it is pushed.
+At most 70 lines, with an empty line before each heading and each list. Use no real name of a schema, a table or a column of the Deposits tables. The author cannot see the review file. Nothing about the review machine.
 
-What the sample has to be
-- S1. One Python file that a reviewer reads in two minutes: at most 80 lines with its comments, no class, no second module, no option beyond the three inputs. It needs the standard library and the azure.identity library. It imports the Databricks SQL connector only inside the session block, so that the file also runs where the connector is missing.
-- S2. Its three inputs are command-line arguments without a default: the server hostname, the HTTP path of the cluster and the client id of the managed identity. The file holds no real value and no name. The one id in it is the public resource id of Azure Databricks, 2ff814a6-3304-4ab8-85cb-cd0e6f879c1d, with a comment that says what it is.
-- S3. It has the shape of the other samples in the documentation of the sandbox: one credential object named msi, a managed identity credential that is built with the client id on a machine, and with no client id when the variable WEBSITE_INSTANCE_ID is set, which means App Service; then one block that prints a header line for Databricks, its results and a done line.
-- S4. Token. One token for the Azure Databricks resource from that credential. The sample prints that a token was received and the minutes until it expires, and never the token.
-- S5. Workspace. One GET request with the token to the API call that returns the identity of the caller, the SCIM Me call. The sample prints the status code and one line on its meaning: with 200, that the workspace knows this identity, whether it is active and the number of its groups; with 403, that the workspace refuses this identity, most likely because it was not added to the workspace; with 401, that the token is not accepted; with anything else, the code alone. It prints no body and no name.
-- S6. Session. Only after a 200. One session on the cluster with the Databricks SQL connector and the same token, the statement SELECT 1, its value printed, the session closed. If the connector is missing, the sample says so and ends normally.
-- S7. Every network call has a timeout. The verification of certificates stays on. The calls to the workspace go directly, without the proxy of the process, and a comment says why: the workspace is reached on a private address.
-- S8. A header comment of at most 8 lines: what the sample shows, that it only reads, the one line that runs it, with words in round brackets for the three inputs, and that it prints no token. The last line that the sample prints is PASS, when SELECT 1 came back, or FAIL with the block that stopped it.
+Report
+Add a section "Comment of round 3 finished", with the date and the head, at the end of asktd-reviews/asktd73-review.md, and change nothing above it: the three decisions of 9 December, and for items 16, 17 and 18 the files and functions that the author has to change, each marked verified or inferred.
 
-The run
-Run the sample once with the three values, with the system Python, which has the azure.identity library. Change the file after that only to correct an error that the run shows, and then run it again. The session block cannot run today if the workspace refuses the identity: say so, and do not test that block in any other way.
-
-Output
-On screen, in at most 16 lines, plain text, no table and no code block: the line "Databricks sample test" with the date and time of the run; the number of lines of the sample; each of S1 to S8 with met or not met, and the reason where it is not met; the lines that the sample printed in its last run; what was refused, or the word nothing. The sample is databricks-msi-sample.py. Save the lines of the output beside it as databricks-msi-sample-run.md.
+On screen, at most 12 lines: the head, and whether it moved; for item 17, whether mock identity can give a local developer the groups that the datasets need; for item 18 three facts, one line each: what main does today with a record that a new save no longer holds, which callers of the save the new rule reaches, and whether the code can keep the rule for fields and metadata columns alone without a larger change; the items of the draft by number; the number of lines; what was refused, or nothing; and one verdict on the draft: "Ready to post" or "Not complete", with the reason.
