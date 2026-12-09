@@ -1,25 +1,42 @@
-Housekeeping step for ASKTD-77: the Story branch of pull request 26 takes in the default branch, with the one known conflict in the index of the decision records resolved so that every row survives.
+User path check from the development sandbox to the Databricks workspace with my own sign-in in the Azure command-line tool, for ASKTD-76. Read-only towards the repository and the workspace.
 
-This is not a Story stage and not a build step of the workflow: no slash command and no gate. It changes no decision record and nothing in the application.
+This is a question about the environment, not a stage of the Story workflow: no slash command, no gate, no log entry, no commit.
 
-The id of this prompt is AP-2026-12-08-05. Start your answer with it.
+Why
+The network path from this machine to the workspace is open, and the managed identity of this machine gets a token, but the workspace does not know that identity yet; another team has to add it. Users reach the workspace through their directory group. While that request is open, I want to know whether the rest of the path works from this machine: whether the workspace accepts my own user, what the cluster looks like, and whether the Databricks SQL connector opens a session on it. Then only the onboarding of the managed identity stays open.
 
-Rules for this run
-- Do not try to find out which model you run on, and do not list or print environment variables. Never open, view, search, list or print an environment file, with any tool or command.
-- The head of pull request 26 is the Story branch of ASKTD-77. Find the worktree that has it checked out with git worktree list, whatever folder this chat was opened in, and work there. Fetch first. If no worktree holds that branch, or if its worktree is not clean or not at the head of the remote branch of the same name, stop and tell me what differs, by path. Change nothing in the other worktrees.
-- Write nothing to GitHub or to Jira. I change the base of the pull request on its page myself.
-- If a command is refused, try no other route: say in one line what was refused and what it leaves open.
-- Work in this session, without subagents, and in one turn: give no interim report. Do not run the whole suite of the agent tools.
+Limits
+- Run every command in your own terminal, on the machine where this chat works. Use no subagent.
+- Change nothing in the application repository: no file, no setting, no commit, no branch switch. Read no source file of it. Do not run the application or its tests. Other chats work in other worktrees; leave them alone.
+- Install nothing into the machine or into an environment that exists. The one exception: the Databricks SQL connector for Python, with what it depends on, into a new virtual environment in the temporary folder of the system, which you remove at the end. Let that environment see the packages of the system Python, so that one script in one process can take the token and use it.
+- The only credential is a Microsoft Entra ID token of my own user for the Azure Databricks resource, 2ff814a6-3304-4ab8-85cb-cd0e6f879c1d, which the Azure command-line tool of this machine gives if I am signed in there. Get it inside the script: with the azure.identity library, or by calling the tool from the script. Keep it in memory only. Never print, log or store it or any part of it, do not decode it, and never pass it on a command line, in an environment variable or to another program.
+- Run the Azure command-line tool only from inside the script, with its output captured: in the terminal its commands show the account or the token. Do not sign in for me, start no sign-in, and change nothing in the profile of that tool. Look for no other credential, use no saved profile of Databricks and no Databricks command-line tool, and do not ask me for a secret.
+- Never open, view, search, list or print an environment file, with any tool or command. Do not try to find out which model you run on, and do not list or print environment variables.
+- The only network use is what the checks below name: the sign-in service that the Azure command-line tool calls for the token; the one workspace host that I give you, on port 443; and the package index that pip on this machine already uses, for the one install. Go to the workspace directly, without the proxy, also with the connector; if that fails, try once through the proxy that the machine already uses and say so. At most three attempts for a check, each with a timeout of 20 seconds; the install may take five minutes.
+- Change nothing in the workspace. Every call only reads, the only SQL statement is SELECT 1, no table is read, and no cluster is started, stopped or changed.
+- You write three things and nothing else: a small script and the virtual environment, both in the temporary folder of the system and both removed at the end, and the report. If a command or a write is refused, try no other route: say in one line what was refused and which check it leaves open, and go on with the next check.
+- In everything you write, on screen and in the report: no host name, no address, no URL, no e-mail address, no id of the workspace, of the cluster, of the tenant or of a subscription, and no name of a user, a group, a cluster, a machine or a person. Give categories and counts only. The script prints only these, so that no name appears in the terminal output either.
 
-What has to hold at the end
-- J1. The Story branch holds the head of the default branch of the remote, by one merge commit and without a rebase. Name both commits.
-- J2. The index of the decision records holds every row that either side had, each number once, in the order of the numbers. Apart from rows, no line of the index differs from the default branch.
-- J3. The four records 0014 to 0017 are byte for byte the files of the default branch. If one differs, change neither side: name it and say what differs, in one line.
-- J4. Against the default branch the merged Story branch differs only in the work record of the Story and in what J3 names. Name every other path.
-- J5. The checks that the workflow has for a Story branch after a merge of the default branch pass: the status command of the Story, the scope check and the document check. If the workflow describes how such a merge is recorded in the work record, follow it and name the place; if it describes nothing, write no entry.
+First step
+Ask me for two values and wait: the server hostname of the workspace and the HTTP path of the cluster. I paste them into the chat. Pass them to the script as arguments, write them into no file, and do not repeat them. The id of the cluster is the last part of the HTTP path.
 
-If a file other than the index is in conflict, abort the merge, change nothing, and tell me the paths.
+Checks
+- U1, sign-in. Is the Azure command-line tool on this machine, and is an account signed in? Yes or no for each, and the kind of that account: a user, or a service principal or managed identity. If the tool is missing, stop with the verdict. If no user is signed in, stop and tell me in one line; I sign in myself in my own terminal and tell you to go on.
+- U2, token. Does that sign-in give a token for the Azure Databricks resource? Yes or no. If no, the kind of failure: a new sign-in is needed, refused by a policy, timed out, other.
+- U3, workspace. One GET request with the token to the API call that returns the identity of the caller, the SCIM Me call. Answer: the status code. If 200: whether the user is active, the number of its groups, whether it is in the group of workspace admins, and its entitlements. If not 200, the reason: user not known to the workspace, token not accepted, network not allowed, other.
+- U4, cluster. Only after a 200 in U3. One GET request for that one cluster. Answer: the status code. If 200: its state; the minutes of inactivity before it terminates; its data security mode; whether it is assigned to a single user, yes or no; whether its Spark configuration sets spark.databricks.passthrough.enabled, spark.databricks.acl.dfAclsEnabled and spark.databricks.cluster.profile, each with its value; and whether it holds a storage credential as a reference to a secret scope, yes or no. Print no other key or value of the answer. Then one GET request for the permissions of that cluster: the highest level that my user holds on it, directly or through a group, or the words not readable.
+- U5, connector. Is the virtual environment built and the Databricks SQL connector installed in it? Yes or no, with its version. If no, the kind of failure: package index not reachable, refused, timed out, other.
+- U6, session. Only if the cluster is running and U5 is yes. If the cluster is starting, wait for it for at most ten minutes. Open one session on the cluster with the connector and the same token, run SELECT 1, and close it. Answer: connected, yes or no, the time it took, and the route, direct or proxy. If no, the kind of failure: no permission on the cluster, certificate not trusted, timed out, other.
+- U7, clean-up. The script and the virtual environment are removed: yes or no.
+- A check that cannot run is reported as not run, with the reason.
 
-Commits with ASKTD-77 in the subject and without a trailer. Rewrite no commit. Push the branch without force to the remote branch of the same name.
+Verdict, one of these
+- Works: my user opens a session on the cluster from this machine.
+- Accepted, session not tested: the workspace accepts my user. Say what stopped U6.
+- Accepted, no permission on the cluster.
+- Not accepted: the workspace refuses my user.
+- No sign-in: the tool is missing, or no user is signed in, or it gives no token.
+- Unclear, with the reason.
 
-Show me in at most 14 lines: the id of this prompt; the worktree by its role and the two commits of J1; for each of J1 to J5 met or not met, with the reason where it is not met; the number of rows of the index before and after; your commits; each difference between the code or the documents of the workflow and this prompt; what was refused, or the word nothing; and the result of git status --short.
+Output
+On screen, in at most 18 lines, plain text, no table and no code block: the line "Databricks user path check" with the date and time of the run; one line for each check with its answer; the verdict. Save the same lines as asktd-reviews/databricks-user-path-check.md.
