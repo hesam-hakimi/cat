@@ -1,50 +1,33 @@
-Pull request 35 (ASKTD-73): round 4 of the re-check, after the author reported it ready for review again, with a trial merge into the current main and no commit. Read-only.
+Read-only check for ASKTD-79 after the second pilot of the Story workflow: whether the record of ASKTD-102 holds what the pilot showed, as a test of the learning cycle.
 
-Rules
-- Change nothing on the remote and nothing in the existing working copies. Do not approve, merge or post anything on GitHub or Jira.
-- Work only in new detached worktrees outside the existing working copies. Make no commit there: the commit hooks of the workflow act in every worktree that holds main. Do the trial merge without a commit, and never switch off or bypass a hook. Push nothing and create no branch. When you finish, remove the worktrees with their uncommitted changes, and check with git worktree list that they are gone.
-- Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables. If a step needs a credential that you do not have, skip it and say so.
-- Never run a .sql script. Never run the import, its command or the seed importer in a mode that writes. Do not connect to a real SQL Server: read the integration tests instead of running them.
-- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token, and quote no row of an export file.
-- If a command is refused, try no other route: say in one line what was refused and which check it leaves open, and go on with the next check.
+This is a check, not a Story stage and not a build step: no slash command, no gate and no entry in a record.
 
-The review files and the test environment
-Use the folder of review files that round 3 used; it holds asktd-reviews/asktd73-review.md. Use the environment that the section "First review, second run" of asktd-reviews/asktd106-review.md names, if the requirements of the merged tree equal those it was built from. If not, build a new one the same way beside it and keep it too. Do not install from the lock files, and do not try the frontend install. Give in one line which environment you used.
+The id of this prompt is AP-2026-12-10-01. Start your answer with it.
 
-The lead's decisions
-- 7 December: three decisions, in the section "Comment draft finished" of asktd-reviews/asktd73-review.md.
-- 8 December, item 1: the full binding for each table, as the Story says. The object identifier of a dataset comes from the schema and table of the binding, never from the workbook and never from the name of the dataset. A table without a binding stops the import with a clear message. One schema for every table from a setting is not enough.
-- 8 December, item 14: the Source field stays, and a person gives the source at the import. A later import never moves an existing dataset to another source: it stops with a clear message that names the dataset and both sources. A test holds this, and the document of the import says it in one line.
-- 9 December: three decisions, on items 16, 17 and 18, in the section "Comment of round 3 finished" of the same file.
-- 10 December, item 1: the lead agreed to the author's plan for the binding. It lives in the backend configuration of each environment, under a key of its own, and the people who run an environment fill it; for the development sandbox, one entry for each of the three tables. The object identifier and the check of the physical table use only the binding. The schema of the workbook is kept as information only. A table without a binding stops the dry run (preview) and the applied run (commit) and writes nothing. The lead added: the binding only feeds the import, and at run time the application reads schema and table from the Registry; the setting with one schema for every table leaves if nothing else needs it.
+Rules for this run
+- Work in the linked worktree that holds the Story branch of ASKTD-102; find it with git worktree list, whatever folder this chat was opened in. If no worktree holds it, read the files from the remote Story branch with git show, without a checkout. A git fetch is allowed. Change nothing in any worktree, commit nothing, push nothing, and write nothing to GitHub or to Jira.
+- Run no command that writes a record: not the retro, not a command that adds events or lessons, and not the command of H6.
+- Do not try to find out which model you run on, and do not list or print environment variables.
+- Never open, view, search, list or print an environment file, with any tool or command.
+- If a command is refused, try no other route: say in one line what was refused and what it leaves open.
+- Work in this session, without subagents, and in one turn.
 
-Before you start
-Read asktd-reviews/asktd73-review.md with all its sections and the finished comment of round 3, asktd-reviews/asktd73-comment-recheck-3.md. The yardstick for an open item is its "Done when" in that comment, together with the decisions above; where a decision asks for more than the comment said, the decision counts, and you say so. Fetch. List the commits since the head of round 3, each with its subject, and the files that they change, in groups. If nothing was pushed since round 3, say so and stop.
+The findings of the pilot, for H3
+- F1. The first start of the runner was refused, because the Story had no work record yet; the intake was then started by hand.
+- F2. The intake, and the correction of the intake, ran in a subagent.
+- F3. The line on the team rules was read as a dependency and sent to Jira.
+- F4. The first stage-end check of the implement stage failed, because its evidence was not committed yet.
+- F5. The review agent wrote a gate line into the log and removed it before its commit.
+- F6. The first description of the pull request cited the evidence of earlier stages, one of them run on a dirty tree.
+- F7. The commit status was set before the last push of the pull request stage.
+- F8. The person asked for corrections at two approvals: at the intake, to cut the scope to the backend; at the pull request stage, to change the evidence line.
 
-Check
-1. Scope. Does anything since round 3 go beyond the open items 1, 3, 6, 7, 13, 14, 16, 17 and 18? What did each revert commit take back? Was any test removed or weakened? Name every new setting, route, package, script, table and column.
-2. The open items, each done, partly done or not done, with file, line and test:
-- 1, the binding. Where does it live, and can a person give the binding of another environment, such as the environment with production data, without a change of code? Does the binding of the development sandbox have an entry for each of the three tables, and does any binding hold more than schema and table, such as a server or a credential? When the workbook names another schema, does the object identifier take the schema and table of the binding? Does the check of the physical table read the schema of the binding? Does a table without a binding stop both runs with nothing written? Is there any fallback: the setting with one schema, the workbook or the name of the dataset? What became of the setting with one schema, and what still reads it? Where is the schema of the workbook kept? Does anything at run time read the binding instead of the Registry?
-- 14, the Source field: the stop in both runs, with nothing written and a message that names the dataset and both sources; the test; the line in the document of the import.
-- 3, descriptions and the business term: the import fills a business name or a description only where there is none and never replaces one; the three cases (none there and the export has one; one there and the export has another; the export is blank); the description of the dataset and the business term of the field.
-- 6, the sixth classification column: loaded, saved and set by every import like the other five, and the test that held it out turned round.
-- 7, the provenance: the file, its date and the environment, and no name and no address of a person, for any caller.
-- 16, the Recipe builders: the roster of builders and the tests of the Recipes as on main.
-- 17, the local setting that granted every dataset: gone, with its tests and its lines in the documents; no setting gives a caller a dataset outside the caller's groups.
-- 18, retiring on save: the rule only for the fields and the metadata columns of a dataset; a test that the field of a removed column is retired and that a later import with the column brings it back; a test that a save retires no dataset and no relationship; the loosened test has its strict guard again.
-- 13, the run in the development sandbox: the author answers it on the page of the pull request, which you cannot see; say only what the repository shows.
-3. Mutation, in a worktree only. For each test that holds a behaviour named under items 1, 3, 6, 7, 14 and 18: undo the behaviour, show that the test fails, and put it back. Name every behaviour named there that has no test.
-4. The items done before: 2, 4, 5, 8, 9, 10, 11, 12 and 15. Was any of their tests changed since round 3, and do they still pass?
-5. Records and storage. What changed since round 3 in the record types, in the stored form and in the SQL scripts? If the stored form changed, is there a migration script that a person applies, in the form of the existing ones, and does the guard of the main script catch a database without it? Does a Registry written before this pull request still load? Does anything create or alter a table?
-6. Merge. Round 3 saw main at a commit that begins 1e45d1c. Say where it stands now and, in one line, what it took in. Start from the current main and merge the head of this pull request, without a commit. Name both commits. If there is a conflict, list the files, say for each how to resolve it, skip checks 7 and 8 and say so.
-7. Every flag off. On the merged tree, with every Registry setting unset, repeat the comparison of the earlier rounds between the current main and the merged tree: the routes and what they return, start-up, the configuration and the offline Chat comparison. Report every difference. Run scripts/check_sqlserver_only.py and its test.
-8. Tests. Run the backend suite as CI runs it (no real SQL Server, no model) on the merged tree. Report passed, failed and skipped. Round 3 had 1,711 passed, 1 failed and 13 skipped, with main collecting 1,555 alone: if main has moved, say how many tests it collects alone, without running them. Two test files outside this pull request fail now and then under load: if one of them fails, run it alone once and say so.
-9. The frontend, by reading. If the frontend source changed since round 3: do the committed build and the coverage file match it, and which commit changed them last?
+The checks
+- H1. docs/work/ASKTD-102/events.md: the number of event lines; how many of each kind; how many a script derived and how many a stage or a person wrote; and the three costliest by the cost that the lines carry, one line each.
+- H2. docs/work/ASKTD-102/retro.md: show it word for word if it has at most 10 lines, otherwise its first 10. Then, against the rules for the retro in the documents of the workflow, say what it lacks: the three costliest events with how each came about, one thing caught by luck or the word none, and for each event a pointer to a condition of the open list or the word unclear.
+- H3. For each of F1 to F8: in events.md, in retro.md, only in log.md, or nowhere; with the line where it stands.
+- H4. For F7: the commit on which the pull request stage set the commit status, as its log entry records it; the head of the remote Story branch after a fetch; whether they are the same commit; and the subject of each commit after it. If the GitHub helper has a command that only reads the statuses of a commit, run it once for that head and give the state; otherwise say that it has none.
+- H5. The file of lessons of the workflow: each entry that rests on an event of ASKTD-102, with its id and its state, or the word none; and whether the retro or review.md of ASKTD-102 proposed a lesson.
+- H6. The command of the workflow that reads the comments of people on a pull request after their review: its name and the usage line of its help, and whether it has run for ASKTD-102. Do not run it.
 
-Report
-Add a section "Re-check after fixes, round 4", with the date and the head, at the end of asktd-reviews/asktd73-review.md, and change nothing above it: for each open item done, partly done or not done, with file, line and test, each statement marked verified or inferred; the answers to checks 1 and 3 to 9; every new finding, with the next free id; and a part "For the lead": each point that needs his decision and that the Story and the decisions above do not settle, with two or three options and the cost of each.
-
-Comment draft
-Write asktd-reviews/asktd73-comment-recheck-4.md so that the lead can post it as it is. In his voice, first person, to the author, in simple and exact language: short sentences and plain words. No salutation. At most 60 lines, with an empty line before each heading and each list. First line: "Ready to merge", "Ready to merge after fixes" or "Not ready yet". Then one line that names the items that are done, by their numbers. Then, only if something is open, "Before merge": one block for each open item, under its number and a plain title, with Now (what the code does today, with the file and the function), Build (what has to hold, as plain behaviour, and what must not be done), Done when (each test in one line, said as what it shows) and Ref. A new finding that the Story and the decisions settle is a block in the same form, with the next free number; a point for the lead stays out of the comment. Item 13, if the repository does not show it, is the last block, in two lines. Ids of findings and Stories only in the Ref lines. Use no real name of a schema, a table or a column of the Deposits tables. The author cannot see the review file. Nothing about the review machine.
-
-On screen, at most 14 lines, with no name of a Deposits schema, table or column: the head, and the number of commits since round 3; what the revert commits took back; where main stands, and the result of the merge; each open item with done, partly done or not done; anything outside the open items, and any test removed or weakened; the mutations, and the behaviours without a test; the items done before; every flag off, and the guard; the suite; what was refused, or nothing; each new finding and each point for the lead, in a few words; and one verdict, "Safe to merge" or "Do not merge yet", with the reason. If item 13 is the only open item, say so in the verdict.
+Show me in at most 30 lines: the id of this prompt; H1 to H6; what was refused, or the word nothing; and whether any worktree changed in this run.
