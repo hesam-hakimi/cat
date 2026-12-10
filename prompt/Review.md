@@ -1,19 +1,26 @@
-Hi, thanks for the deck. It's a good start, and I like that every point is clearly marked as draft.
+Hi, thanks for explaining your solution, it helps.
 
-Since the data product team isn't involved for now, we go ahead with our own assumptions. Neha plays the BSA role for this. So to close ASKTD-70:
+1. The binding
 
-1. Go through the 12 points with Neha. For each point, write our assumption in the md file, mark it as "assumption", and add who agreed it and the date. Your deck works well for that walkthrough.
+My opinion: we don't wait for this, and saving dbo is not wrong.
 
-2. For every point we can't answer yet, write who owes the answer and by when.
+The Registry is the only place where the app finds the schema and table of a dataset. The SQL and the access check (ASKTD-97) read them from there. So the identifier is not the name of the table in the source. It is the place where the table sits in the environment where the app runs. In the dev sandbox the table sits under dbo, so this Registry must say dbo. If it says the schema from the file, it points to a table that does not exist here, and a query on it fails.
 
-3. Point 8: please add what we already know from ASKTD-95, where the Data Compass copy (snapshot of 27 Oct) sits in the data lake. Also add the Data Compass Excel export we use for the ASKTD-73 import. Right now the slide only points to the old Excel file from the old model.
+The binding is needed exactly because the two schemas are different. If they were the same, we would not need it. The Story describes your case: the export carries the schema of the source, and in the dev sandbox the same tables sit under another schema.
 
-4. Point 3: in the 23 Nov meeting we heard that Accounts to Transactions is many-to-many. On the dev copy the account key is unique in Accounts, but there is only one date there, so the data can't tell us. Please write our assumption and the reason, so we can check it on the DAC copy later.
+So please build it like this:
+- A small binding for each environment: for each table, the schema where it sits there. For the dev sandbox that is three rows, all dbo.
+- The import takes the schema from the binding for both steps: the check of the physical table, and the saved identifier. Then both describe the same object.
+- A table with no binding: the import stops, in the dry run and in the applied run, and writes nothing.
+- The setting with one schema must not fill in for a missing binding.
+- The schema from the file is not lost: keep it as information, separate from the identifier.
 
-5. Points 5 to 7: please add the values you actually see, with counts: the status codes, how many amounts are positive or negative, the currency values, and the columns that look like a balance. Our assumptions should start from what the data shows.
+Before you build, please send me a few lines: where the binding lives, how a person fills it for an environment, and where you keep the schema from the file.
 
-6. Point 10: first I see the demo inside the team, and after that my manager sees it. Mark the use-case part as open for now.
+The "Missing in database" tab is good, please keep it.
 
-One thing I'm worried about: the three dev tables don't line up. Accounts is a temporary mapping with STA accounts only, all on 30 March. Fees are all on 12 March. Only 19 accounts match across the tables. So any question that joins the tables returns almost nothing on this copy. This also matters for our 10 questions: a reference query with a join can't be checked here. Please write this in the contract as a known limit. We'll need the DAC copy for join checks.
+2. Recipe builders
 
-About Jira: the story asks for the md file in the repo, merged through a PR. Please put the PR link on the Jira story. The deck is fine for the walkthrough with Neha, but the answers should go into the md file.
+Yes, please match main and bring the builders back. This Story must not change Recipes or builders. Which builders a new Recipe can use is decided in ASKTD-83 and ASKTD-84.
+
+Thanks!
