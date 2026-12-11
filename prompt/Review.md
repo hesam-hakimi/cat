@@ -1,39 +1,90 @@
-# Deposits use cases
+# Draft gold cases for the Deposits use cases (Story ASKTD-71).
+# Owner: the BSA. The data engineer checks every reference SQL on the manual copy.
+#
+# Rules for every case
+# - status is "draft". Nobody marks a case "verified" here; ASKTD-89 does that later.
+# - No result values and no customer-level rows in this file.
+# - reference_sql is one read-only SELECT in T-SQL. It returns totals only, never one
+#   row per customer. No DECLARE, SET or THROW: write the dates into the query.
+# - The dates must exist in the manual copy, and the query must run there.
+# - A balance "at a date" uses one snapshot date for all accounts, unless the BSA and
+#   the data engineer agree on another rule and write it into the data contract.
+# - Every code or filter that a query uses is listed in to_confirm and in
+#   docs/deposits/use-cases.md, under "Joins and codes the cases need".
+# - If the benchmark harness of ASKTD-75 already reads other field names, keep its
+#   names; the content stays the same.
+#
+# shape: total, breakdown, filtered total, top-N, share of total,
+#        latest versus previous snapshot, or trend over a period
+# expected_behaviour: answer, clarify (the question is unclear and the application
+#        should ask back) or decline (the data cannot answer it)
+#
+# The three cases below are examples with made-up table, column and code names.
+# Replace them with the real cases.
 
-Story: ASKTD-71. Status: draft. Owner: the BSA, with the data engineer.
+cases:
+  - id: DEP-001
+    use_case: UC-01
+    source: EARS
+    question: "What was the total deposit balance by branch at the end of last month?"
+    paraphrase: "Show me last month-end deposits for each branch."
+    shape: breakdown
+    expected_behaviour: answer
+    measure: "Sum of the current balance"
+    grouping: "Branch"
+    filters: "Retail accounts only, codes as agreed in the data contract"
+    time_rule: "One snapshot date for all accounts: the latest on or before the last day of last month"
+    tables_and_joins: "Accounts only, no join"
+    reference_sql: |
+      SELECT a.branch, SUM(a.balance) AS total_balance
+      FROM accounts AS a
+      WHERE a.snapshot_date = (
+          SELECT MAX(s.snapshot_date) FROM accounts AS s
+          WHERE s.snapshot_date <= '2026-03-31')
+        AND a.product_code IN ('A1', 'A2')
+      GROUP BY a.branch;
+    to_confirm:
+      - "Which product codes mark a retail account"
+      - "Whether a closed account still appears in later snapshots"
+    status: draft
+    copy_date: ""      # filled in by ASKTD-89
+    verified_how: ""   # filled in by ASKTD-89: a person of the data product team, or the EARS figure
+    verified_by: ""    # filled in by ASKTD-89
 
-This file lists every Deposits use case we received, says whether the three Deposits tables (Accounts, Accounts Fees, Transactions) can answer it, and points to its draft gold cases in benchmark/deposits/gold.yaml. Write in plain business words. No result values and no customer-level rows.
+  - id: DEP-002
+    use_case: none
+    source: EARS
+    question: "How are deposits doing?"
+    paraphrase: "Give me the deposits picture."
+    shape: total
+    expected_behaviour: clarify
+    measure: ""
+    grouping: ""
+    filters: ""
+    time_rule: ""
+    tables_and_joins: ""
+    reference_sql: ""
+    to_confirm: []
+    status: draft
+    copy_date: ""
+    verified_how: ""
+    verified_by: ""
 
-## How to classify a use case
-
-- A - Deposits alone: the three Deposits tables can answer it.
-- B - Needs another data product: name the missing data, for example a list of programme members, store targets or market totals.
-- C - Needs a meaning we do not have yet: name the code or the join that is not confirmed. It moves to A when the data contract (ASKTD-70) settles it.
-
-## Use cases
-
-One row for each use case. A query pack that holds several questions can give several use cases. The rows below are examples; replace them.
-
-| ID | Use case | Source | Class | Reason | Gold cases |
-| --- | --- | --- | --- | --- | --- |
-| UC-01 | Example: deposit balance by branch at a month end | EARS, pack: example pack | A | The accounts table holds the balance, the branch and the snapshot date | DEP-001 |
-| UC-02 | Example: our deposit growth against the market | EARS, pack: example pack | B | Needs market totals, which are not in the Deposits tables | DEP-003 (decline) |
-| UC-03 | Example: retail deposits by product | EARS, pack: example pack | C | The codes that mark a retail product are not confirmed yet | none yet |
-| UC-04 | Example: a use case from outside EARS | not from EARS | A | ... | none yet |
-
-A use case that is not from EARS is marked "not from EARS". It is demo scope only if senior management decides so.
-
-## Joins and codes the cases need
-
-These go into the data contract (ASKTD-70). One line each: what is needed, which cases use it, and the assumption we use until it is confirmed, with who agreed it and the date.
-
-- Example: retail account. Used by DEP-001. Assumption: the product codes listed here. Agreed by the BSA and the data engineer on (date).
-- Example: balance at a date. Used by DEP-001. Assumption: one snapshot date for all accounts, the latest one on or before the date asked. Agreed on (date).
-
-## How the cases fit the question shapes
-
-One paragraph: which of the seven question shapes the cases cover (total, breakdown, filtered total, top-N, share of total, latest versus previous snapshot, trend over a period), and which shapes have no case yet. The planning target is 10 to 15 question patterns (planning Story R1-A).
-
-## Demo scope
-
-Filled in later by ASKTD-89: only the use cases that have a verified gold case.
+  - id: DEP-003
+    use_case: UC-02
+    source: EARS
+    question: "How did our deposit growth compare with the market last quarter?"
+    paraphrase: "Are we growing faster than the market?"
+    shape: trend over a period
+    expected_behaviour: decline
+    measure: ""
+    grouping: ""
+    filters: ""
+    time_rule: ""
+    tables_and_joins: "Needs market totals, which are not in the Deposits tables"
+    reference_sql: ""
+    to_confirm: []
+    status: draft
+    copy_date: ""
+    verified_how: ""
+    verified_by: ""
