@@ -1,45 +1,35 @@
-Pull request 35 (ASKTD-73): round 5 of the re-check, after the author pushed fixes for the comment of round 4, with a trial merge into the current main and no commit. Read-only.
+Pull request 35 (ASKTD-73): finish the comment of round 5 with the lead's decision of 11 December on P73-27, after four facts read from git. Read-only.
 
 Rules
 - Change nothing on the remote and nothing in the existing working copies. Do not approve, merge or post anything on GitHub or Jira.
-- Work only in new detached worktrees outside the existing working copies. Make no commit there: the commit hooks of the workflow act in every worktree that holds main. Do the trial merge without a commit, and never switch off or bypass a hook. Push nothing and create no branch. When you finish, remove the worktrees with their uncommitted changes, and check with git worktree list that they are gone.
-- Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables. If a step needs a credential that you do not have, skip it and say so.
-- Never run a .sql script. Never run the import, its command or the seed importer in a mode that writes. Do not connect to a real SQL Server: read the integration tests instead of running them.
-- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token, and quote no row of an export file.
-- If a command is refused, try no other route: say in one line what was refused and which check it leaves open, and go on with the next check.
-
-The review files and the test environment
-Use the folder of review files that round 4 used; it holds asktd-reviews/asktd73-review.md. Use the environment that the section "First review, second run" of asktd-reviews/asktd106-review.md names, if the requirements of the merged tree equal those it was built from. If not, build a new one the same way beside it and keep it too. Do not install from the lock files, and do not try the frontend install. Give in one line which environment you used.
+- Read the head of pull request 35 and main with git commands only (fetch, log, show, ls-tree, grep, diff). Create no worktree, install nothing, and run no build and no test.
+- Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables.
+- In everything you write, use roles (the author, the lead), not names. Write no host name, URL, e-mail address or token, and no name of a Deposits schema, table or column.
+- If a command is refused, try no other route: say in one line what was refused and what it leaves open, and go on.
 
 Before you start
-Read the sections "Re-check after fixes, round 4" and "Comment of round 4 finished" of asktd-reviews/asktd73-review.md, and the finished comment of round 4, asktd-reviews/asktd73-comment-recheck-4.md. The yardstick for an open item is its "Done when" in that comment, together with the decisions below; where a decision asks for more than the comment said, the decision counts, and you say so. Fetch. List the commits since the head of round 4 (it begins ba0c183), each with its subject, and the files that they change, in groups. If nothing was pushed since round 4, say so and stop.
+Use the folder of review files that round 5 used. Read the section "Re-check after fixes, round 5" of asktd-reviews/asktd73-review.md, the draft asktd-reviews/asktd73-comment-recheck-5.md and the finished comment of round 4, asktd-reviews/asktd73-comment-recheck-4.md. Fetch. If the head of the pull request or main has moved since round 5, say what changed, in one line each, and go on.
 
-The lead's decisions behind the open items
-- Item 6: decision 2 of 7 December, in the section "Comment draft finished". Every import stores the six classification columns and fills them from the export, in place of the line of the Story that left them out. The data treatment also stays in the difference report.
-- Item 20: the Story leaves any change to Metrics or Recipes out of scope, and a demo question that fails is recorded as a defect, not worked around. So the Recipe options route answers as on main.
-- Item 22: the decision of 10 December, in the section "Comment of round 4 finished". The catalogue shows a caller the Roles as on main; the change to the projection leaves this pull request.
+The lead's decisions
+- 11 December: P73-27 is accepted. Item 14 stays as commit 33073cf made it: a later import that names another Source for an existing dataset does not stop, the dataset keeps its first Source, and datasets that imports made for one physical table are merged into one record. The tests of that commit hold it. This replaces his decision of 8 December on item 14, which asked for a stop with a clear message.
+- 10 December, item 22, unchanged: the catalogue shows a caller the Roles as on main.
 
-Check
-1. Scope. Does anything since round 4 go beyond the open items 6, 13, 19, 20, 21 and 22? For each such change, name the commit, the file and the function, and say whether the subject of its commit describes it. What did each revert commit take back? Was any test removed or weakened? Name every new setting, route, package, script, table and column.
-2. The open items, each done, partly done or not done, with file, line and test:
-- 6, the data treatment: loaded, saved and set by every import like the other five classification columns; still in the difference report; the test that held it out turned round.
-- 19, the migration that adds the description and business-term columns: the guard of the main script catches a database without it, in the form of the guard of the asset-identity migration, and a test holds it.
-- 20, the Recipe options route: when a fixed part of a Recipe is hidden from the caller, the route and its response models answer as on main, with no field that main does not have.
-- 21, the runtime document: no sentence still describes the removed local setting.
-- 22, the Roles a caller sees: the projection of the catalogue and its tests as on main, and the test that came with the change gone.
-- 13, the run in the development sandbox: the author answers it on the page of the pull request, which you cannot see; say only what the repository shows. The same holds for a reason that the author may have given there if item 6 is not done.
-3. Mutation, in a worktree only. For each test that holds a behaviour named under items 6, 19, 20 and 22: undo the behaviour, show that the test fails, and put it back. Name every behaviour named there that has no test.
-4. The items done before: 1 to 5, 7 to 12 and 14 to 18. Was any of their tests changed since round 4, and do they still pass?
-5. Records and storage. What changed since round 4 in the record types, in the stored form and in the SQL scripts? For each change of the stored form, item 6 included: is there a migration script that a person applies, in the form of the existing ones, and does the guard of the main script catch a database without it? Does a Registry written before this pull request still load? Does anything create or alter a table?
-6. Merge. Round 4 saw main at a commit that begins 1e45d1c. Say where it stands now and, in one line, what it took in. Start from the current main and merge the head of this pull request, without a commit. Name both commits. If there is a conflict, list the files, say for each how to resolve it, skip checks 7 and 8 and say so.
-7. Every flag off. On the merged tree, with every Registry setting unset, repeat the comparison of the earlier rounds between the current main and the merged tree: the routes and what they return, start-up, the configuration and the offline Chat comparison. Report every difference. Run scripts/check_sqlserver_only.py and its test.
-8. Tests. Run the backend suite as CI runs it (no real SQL Server, no model) on the merged tree. Report passed, failed and skipped. Round 4 had 1,724 passed, 0 failed and 13 skipped, with main collecting 1,555 alone: if main has moved, say how many tests it collects alone, without running them. Two test files outside this pull request fail now and then under load: if one of them fails, run it alone once and say so.
-9. The frontend, by reading. If the frontend source changed since round 4: do the committed build and the coverage file match it, and which commit changed them last?
+Facts, by reading main and the head, each with file and line, marked verified or inferred
+1. Item 22 in the comment of round 4: does its text give, as the rule of main, the condition that 33073cf added (every Role visible when the whole snapshot has no intents and no questions)?
+2. On main, in the function of P73-28 and in what it calls: does any line make every Role visible to a caller when the whole snapshot has no intents and no questions? So, does the condition that 33073cf added change what any caller sees, compared with main?
+3. The merge of datasets in 33073cf: what becomes of a relationship, a Metric, a Recipe or a grant that refers to a dataset record that the merge removes?
+4. The document of the import: does a line still say that a later import with another Source stops with a conflict?
+
+Changes to the draft
+Rewrite asktd-reviews/asktd73-comment-recheck-5.md so that the lead can post it as it is. Keep its voice and its form, and keep the block of item 6 as it is, with these changes only:
+1. After the line of the items that are done, one line: I accept the change of this round to item 14, said in one plain sentence, and it replaces my decision of 8 December.
+2. Item 22, without "That is not what I asked for". If fact 1 is yes, Now says plainly that my comment of round 4 gave that condition as the rule of main, that this was wrong, and that the code of main is the yardstick. Now also says what the added condition does, by fact 2. Build: the line exactly as on main, and nothing else in the function changes. Done when: the function shows no difference from main, and the test that came with 0d5bd3e stays gone.
+3. If fact 4 finds such a line: a block 23, the document of the import, with Now (file and line), Build (the rule of item 14 as it now is, in one line) and Done when; Ref P73-27.
+4. Item 13: add one line: if a demo question fails in the run, record it as a defect with its steps, as the Story says, and do not work around it in this pull request.
+5. The order: 6, 22, 23 if it is there, and 13 last.
+Fact 3 changes nothing in the comment. At most 60 lines, with an empty line before each heading and each list. Ids of findings and Stories only in the Ref lines. The author cannot see the review file. Nothing about the review machine.
 
 Report
-Add a section "Re-check after fixes, round 5", with the date and the head, at the end of asktd-reviews/asktd73-review.md, and change nothing above it: for each open item done, partly done or not done, with file, line and test, each statement marked verified or inferred; the answers to checks 1 and 3 to 9; every new finding, with the next free id after P73-26; and a part "For the lead": each point that needs his decision and that the Story and the decisions do not settle, with two or three options and the cost of each.
+Add a section "Comment of round 5 finished", with the date and the head, at the end of asktd-reviews/asktd73-review.md, and change nothing above it: the decisions above; facts 1 to 4, with file and line, and the words of item 22 in the comment of round 4; and that the point on item 20 in the part "For the lead" of round 5 is answered by the line added to item 13.
 
-Comment draft
-Write asktd-reviews/asktd73-comment-recheck-5.md so that the lead can post it as it is. In his voice, first person, to the author, in simple and exact language: short sentences and plain words. A decision of the lead is "my decision of" with its date. No salutation. At most 60 lines, with an empty line before each heading and each list. First line: "Ready to merge", "Ready to merge after fixes" or "Not ready yet". Then one line that names the items that are done, by their numbers. Then, only if something is open, "Before merge": one block for each open item, under its number and a plain title, with Now (what the code does today, with the file and the function), Build (what has to hold, as plain behaviour, and what must not be done), Done when (each test in one line, said as what it shows) and Ref. A new finding that the Story and the decisions settle is a block in the same form, numbered from 23 on, whatever its id; a point for the lead stays out of the comment. Item 13, if the repository does not show it, is the last block, in two lines. Ids of findings and Stories only in the Ref lines. Use no real name of a schema, a table or a column of the Deposits tables. The author cannot see the review file. Nothing about the review machine.
-
-On screen, at most 14 lines, with no name of a Deposits schema, table or column: the head, and the number of commits since round 4; what the revert commits took back; where main stands, and the result of the merge; each open item with done, partly done or not done; anything outside the open items, and any test removed or weakened; the mutations, and the behaviours without a test; the items done before; every flag off, and scripts/check_sqlserver_only.py; the suite; what was refused, or nothing; each new finding and each point for the lead, in a few words; and one verdict, "Safe to merge" or "Do not merge yet", with the reason. If item 13 is the only open item, say so in the verdict.
+On screen, at most 10 lines: the head and main, and whether they moved; facts 1 to 4, one line each; the items of the draft by number, in order; the number of lines; what was refused, or nothing; and one verdict on the draft: "Ready to post" or "Not complete", with the reason.
