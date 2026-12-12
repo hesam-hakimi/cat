@@ -1,11 +1,11 @@
-Correction run F5B for ASKTD-79: the four blocking findings of C7B, RF-1 to RF-4, on the branch of the build round.
+Correction run F5B for ASKTD-79, started again: the four blocking findings of C7B, RF-1 to RF-4, in the worktree of the round, whose head begins 557d303.
 
-This is a correction run of the Story workflow itself, not a Story stage: no slash command and no gate. It corrects what the report of C7B found, and writes its entry and its events into the record of the workflow.
+This is a correction run of the Story workflow itself, not a Story stage: no slash command and no gate. It corrects what the report of C7B found, and writes its entry and its events into the record of the workflow. Its first start stopped in the main folder, which is not the worktree of the round, and changed nothing.
 
-The id of this prompt is AP-2026-12-12-02. Start your answer with it.
+The id of this prompt is AP-2026-12-12-03. Start your answer with it.
 
 Rules for this run
-- The branch of ASKTD-79 of the build round is checked out in the worktree of the round: find it with git worktree list, whatever folder this chat was opened in, and work there. Fetch first. If that worktree is not clean or not at the head of the remote branch of the same name, stop and tell me what differs, by path. Change nothing in the other worktrees and nothing in the application. Work in this session, without subagents.
+- The branch of ASKTD-79 of the build round is checked out in a linked worktree whose folder name ends in -round, and its head is the commit that begins 557d303, the commit of F5A. Find that worktree with git worktree list, whatever folder this chat was opened in, and work there. The main folder holds an older branch of ASKTD-79 and is not it. Fetch first. If the worktree of the round is not clean or not at the head of the remote branch of the same name, stop and tell me what differs, by path. Change nothing in the other worktrees and nothing in the application. Work in this session, without subagents.
 - Do not try to find out which model you run on, and do not list or print environment variables.
 - Never open, view, search, list or print an environment file, with any tool or command.
 - If a command is refused, try no other route: say in one line what was refused and what it leaves open.
