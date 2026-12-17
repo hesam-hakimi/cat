@@ -1,1 +1,1 @@
-Thanks, that is clear and helpful. I will take the Databricks access pattern to the data platform team and the API registration to the API team, together with our architect, and come back to you only if they find a gap on the identity side. Thanks for your time today.
+One nuance on the classification: our endpoints are not offered to any other application, internal or external. Only our own UI calls them. The closest row is Internal - TD Developed, so I will check with the API team, using the decision tree, whether an API with no other consumer is in scope.
