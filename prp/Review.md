@@ -1,20 +1,23 @@
-Pull request 41 (ASKTD-84), the same chat in the development sandbox: facts on the failed comparison of the last run. This run changes nothing and does not run the test again.
+Not ready yet. Done: blocks 3, 4 and 5. Still to do are the eight items below. Items 4 to 8 are my decisions of 16 December on your contract points; each of them needs a test that fails without it.
 
-If my texts and your answers to them are not in this chat, stop and tell me in one line.
+1. The pilot test. I ran it on 26 December at 8e082d6, against the SQL Server of the development sandbox. That is its target, and I run it again when you are done. It failed: current and change differ from the ninth digit after the point, because the pilot converts each amount to four digits after the point before it sums and your statement does not. Previous and percentage are equal.
+   - My decision of 26 December: the test compares current, previous and change rounded to four digits after the point, and the percentage exactly. The statement gets no rounding and no cast for this.
+   - Once the test is switched on, it does not skip. When the Registry is out of reach or lacks something that the test needs, it fails and says what is missing. That database lacked the migration script of ASKTD-83 until 26 December; it is applied now.
 
-Rules
-- Change nothing: no file, no branch, no commit, no fetch, nothing in the database, no second run of the test and no script of the repository.
-- Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables. The code of the application loads such a file by itself; you do not.
-- One read of the database is allowed, R4: the statement of the pilot and the statement that the plan builds, each once, on the demo data, by the code by which the test builds and runs them, from the same plan held in memory. Nothing is saved in the Registry for it. If the statement of the plan cannot be built without a save, leave R4 out and say so.
-- Show no value of the data: no amount, no percentage, no number of accounts and no date. Compare the values inside your command and print only what fact 2 asks for.
-- The other rules of my first text stand. A mistake in a command that you wrote yourself, before a statement is sent, is corrected and the command run again, at most three times.
+2. The guarded boundary. The test calls the raw dispatch and the SQL tool directly, so its plan statement goes around the policy and the access check. Send it through the boundary. After that, the boundary is the only caller of the raw dispatch.
 
-Facts
-1. The comparison. What the test compares for each of the four values (the objects, their text or a rounded form), and whether two equal numbers with a different number of digits after the point fail it.
-2. R4. How many rows each statement returned. Then for each of current, previous, change and percentage, on the row that the test compares: for each statement the type in the program, and the precision and the scale that the driver reports for the column; whether the two are equal as numbers, yes or no; and if not, at which digit after the point they first differ, or that they differ before the point, and whether they are equal after rounding to two digits after the point.
-3. The two statements. For each of the four values: the aggregate, each cast and each rounding in the statement of the pilot and in the statement of the plan. Say where the type of the result of the plan is decided: in the plan, in the generic shape, or by the source column alone.
-4. The cause, in one or two lines, marked as verified or inferred.
-5. Ways to close it, one line each, with what it changes and what it costs: in the plan of the pilot; in the generic shape; in the comparison of the test. For each, say whether the plan then returns what the pilot returns, in number and in type. Recommend nothing.
-6. The cleanup. The Recipe rows of the last run were written and removed again, by the numbers of R1 and R2: confirm it from the code and the output.
+3. Record 0015. Decisions 11 to 16 carry the date 16 December 2026. Decision 12 names the seven methods of item 4. Decision 14 is right once item 2 is done. Add items 4 to 8 as my decisions of 16 December 2026, with the same label. I read the final text before I approve.
 
-Answer in at most 22 lines, plain text, no table and no code block, numbered as the facts. Then stop.
+4. Point 1, the shape. The method names the shape and accepts only the seven names of the Story; there is no separate field. Another value is refused on save with a clear message, and a stored plan with another value is refused before any SQL is built.
+
+5. Point 4, the filters. Each allowed filter names its field, its operator, the parameter that feeds it, and whether it is required. Nothing is tied by a name, and there is no fallback to the only parameter. A filter without a parameter, or without a known operator, is refused on save. A required filter without a value stops with a clear message; an optional one adds no condition.
+
+6. Point 5, several measures. Latest versus previous snapshot and top-N return every measure that the plan declares. A top-N plan names the measure that ranks; without it the save is refused. The order of the list ranks nothing.
+
+7. Point 6, N. It comes only from the plan, which lists the allowed values and names the default; a top-N plan without them is refused on save. An N outside the allowed values is refused with a clear message. The code holds no default and no maximum.
+
+8. Point 7, a share whose total is zero. That row has no value, NULL; the other rows keep theirs.
+
+Your point 2 needs nothing here: the live path of the Chat is not part of this pull request. Your point 3 is item 1.
+
+Tell me here when all eight are pushed, with the commit.
