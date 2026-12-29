@@ -1,37 +1,38 @@
-Jira: a dated review note on two existing Stories, ASKTD-82 and ASKTD-86, with the lead's decisions of 28 and 29 December from the review of pull request 40. Nothing else.
+Not ready to merge yet. Thanks for the page. The direction is right: Recipe first, a person approves, no customer rows. But please do not build any of the eight work packages. First run the trial of this Story. Its result decides if we build the graph.
 
-Authorisation: as the lead, I authorise only this change: appending the review note below at the end of the description of each of the two Stories. Do not change the summary, status, sprint, story points, assignee, labels, priority, links or existing description text of any issue, and create no issue. Record this in your ledger with the date. Use the importer and the existing Jira connection with all their safeguards; never display a token, the Jira address or a full URL. Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables.
+### Now: the trial, two working days
 
-Source: the part of this file between BEGIN SOURCE and END SOURCE. Save it in your folder as a source file and record its hash in the ledger. It is plain ASCII without marks of format. Render each note as the review notes of 12, 14 and 16 Dec 2026: appended after the existing text, "Review note" in bold, each line that begins with a hyphen as a bulleted list, and the label at the start of each bullet in bold.
+1. Download the Confluence page "Deposits Domain US Consumer Data Products (Accounts & Transactions)" (main page), its child page "Deposit Data Products Data Flow" (data flow page), and their attached or linked files, such as the data mapping document. Leave out source code, the list of entities and columns (that goes to the Registry), and any file with customer rows. If you cannot open one, tell me the same day.
+2. Convert all of it to text once, for both indexes. Pictures are not read, so type the two tables of account status codes on the data flow page as text. Do not put the questions below in the input folder, or both searches will find the answers in them.
+3. Build two indexes in the development sandbox only, with the same chunks and the models of the sandbox: GraphRAG and plain vector search. GraphRAG has both searches built in (local and basic), so you need no ChromaDB, DuckDB or NetworkX code.
+   - Settings: chunks of 300 tokens with an overlap of 50, max_context_tokens 3000 for both searches, and k 8 for basic search. With the defaults each search can read both pages completely, so you would see no difference.
+   - Run prompt-tune before the build, because by default GraphRAG looks only for organizations, persons, places and events. Give it the same chunk size and overlap on the command line; it does not take them from the settings file.
+4. Use a separate folder with its own Python environment and pinned versions. Do not change the application or its dependency files. Do not commit documents, indexes or keys.
+5. Ask both searches the ten questions below. Record for each: the answer (right, partly right or wrong), whether the right passage was found, whether unrelated text came with it, and the number of model calls. The query command prints only the answer. Call run_local_search and run_basic_search (graphrag.cli.query) from Python; they also return the text that was found, as "sources".
+6. Build each index in its own run. Record the build time, the model calls, and what a refresh needs when one document changes. Test it with a changed file that keeps its name: the update command of GraphRAG 3.3.0 does not notice it.
+7. Add a one-page result to this pull request, with the settings, a recommendation and its limits, and update decision record 0017.
+8. Say in the banner of your page that nothing in it is approved yet.
 
-Before any write
-- This prompt belongs to the chat that appended the review notes of 12, 14 and 16 Dec 2026 with the importer. If this chat has no such importer and ledger, build nothing, write nothing and tell me.
-- Check that each Story still carries its marker (S2-01 on ASKTD-82, S2-05 on ASKTD-86) and has no review note of 29 Dec 2026 yet. If one has, write nothing to it and tell me.
+### After the trial: write the design again from its result, with these rules
 
-Steps
-1. Prepare everything and save a rendered preview of the two notes in your folder. On screen, in at most 8 lines: for each Story its key, the first line of its note, the number of bullets, and which review notes its description holds now. Write nothing to Jira before my "go".
-2. After my "go": check each issue again right before you write to it, append the two notes, read both issues back, and confirm that the old description text is unchanged.
-3. Rerun the four saved planning filters and give their counts before and after.
+9. No agent writes Builder code or a new Metric. The agent fills a plan for our one generic builder (ASKTD-84). A question that does not fit it stays on the fallback SQL, as today.
+10. Tables, columns and joins come only from the Registry, and a join only from a confirmed relationship (record 0016). The graph only explains terms and how a figure is calculated.
+11. The user sees that an answer comes from the fallback and says if it is OK. Only then save the Recipe as submitted. A person approves it.
+12. Use our LangGraph fallback flow and model gateway (record 0017), and the query engine of GraphRAG instead of our own code.
 
-Report in at most 8 lines: the notes appended, the filter counts, and anything refused with its error category.
+### The ten questions
 
-BEGIN SOURCE
+They replace the BSA questions of the Story, because this is only a trial. On the data flow page, the first status table is for checking and the second for savings. If another file differs from an answer here, write it in the result.
 
-REVIEW NOTE FOR ASKTD-82 (S2-01)
-
-Review note (29 Dec 2026). From the lead's review of pull request 40: the decisions that change the scope of this Story, written here before the approval of that pull request. Where a line below differs from the text above, the line below counts.
-- A change through the API. It publishes a new Registry version at once, without the review and publication steps of the authoring workflow. The right of the relationship author covers the write, the publication and the confirmation. Pull request 40 brings records 0014 and 0016 in line, and this closes the open point on who may confirm. Decision of 28 December.
-- The three existing relationships. They do not go into the Registry. They belong to the old model and not to the three tables of the Deposits data product, and they stay in the old code until the old Recipes are retired. This takes the place of the second half of item 5 and of the fourth Done when. Decision of 29 December.
-- The two Deposits relationships. Both join on the account key together with the snapshot date, as the data contract of S1-01 (ASKTD-70) says. They are proposed until the lead approves pull request 48; that approval confirms both. Decisions of 18 and 23 December.
-- The data check. In the development sandbox no key of the two joins matches together with the snapshot date, so the check answers "cannot tell" there. For the third Done when, that answer is enough in pull request 40. The check on the DAC copy stays an open point of the data contract (S1-01, ASKTD-70). Decision of 28 December.
-- The readers. No old reader of relationships changes here. The Chat takes its joins from the Registry with S2-05 (ASKTD-86). Decision of 28 December.
-- A relationship that is missing from a later sheet or save. It stays in the Registry until somebody deactivates it. This settles the point on retiring of the review note of 12 Dec 2026. Decision of 28 December.
-Ref: P82-21, P82-22, P82-24, P82-27, P82-32.
-
-REVIEW NOTE FOR ASKTD-86 (S2-05)
-
-Review note (29 Dec 2026). From the lead's review of pull request 40 (S2-01, ASKTD-82). One addition to this Story:
-- The join guidance of the Chat. Today the Chat takes its joins from three static sources, also when the Registry settings are on: the search index that is built from an Excel sheet, the metadata document with its short summary, and the text of the prompts. With this Story it takes them from the published Registry, and only from a relationship that is published and confirmed (record 0016). The three relationships of the old model are not in the Registry, so after the switch the Chat no longer uses them. The fixed SQL of the old Recipes is not part of this. Decisions of 28 and 29 December.
-Ref: P82-24.
-
-END SOURCE
+| # | Question | Right answer | Passage |
+|---|---|---|---|
+| 1 | What does account status 02 mean for a savings account? | Dormant. "No Checking Activity" is wrong; that is the checking code. | Data flow page, second status table; main page, Data Sources, for which system is savings |
+| 2 | Which account status codes mean Frozen, for checking and for savings? | 01 for checking; 07 and 08 for savings. | Data flow page, both status tables |
+| 3 | What happens when a transaction comes in on a dormant checking account? | It is posted, and the status goes back to 00, Normal. | Data flow page, first status table, code 06 |
+| 4 | What does account status 09 mean for a savings account? | There is no such code; the savings codes end at 08. "Credits only" is wrong; that is the checking code. | Data flow page, both status tables |
+| 5 | Can a transaction amount be zero or negative? | No. The quality rule asks for an amount above 0. | Main page, Data Quality & Validation, "Range/Domain" |
+| 6 | It is Tuesday, 5:00 AM EST. Should today's accounts and transactions be loaded already? | Accounts yes, by 4:00 AM. Transactions not yet, by 6:30 AM. | Main page, "Orchestration and ETC details" |
+| 7 | Can I compare this year's transactions with those of 2019? | No. The data starts in May 2020. The 7 years on the page are a requirement. | Main page, Data Sources, "Historical Requirements" and "Data Availability" |
+| 8 | Which roles have access to the data, and on which platforms? | Data analysts, data scientists, the compliance team and application services. On Databricks with Unity Catalog, and on Synapse. | Main page, Access & Permissions; data flow page, "Addressable, natively accessible, and secure" |
+| 9 | What does the fraud team use this data for? | Check fraud scoring, scoring alerts, fraud business reporting and data modeling. | Main page, "Primary users and how they use it", four rows in two places |
+| 10 | Why were these data products built? | Each business line prepared the deposit data by its own rules. This caused duplicate data and extra cost. The products give one trusted source. | Main page, "Why was it built?" and "Business problems it solves" |
