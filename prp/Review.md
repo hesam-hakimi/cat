@@ -1,18 +1,25 @@
-Pull request 40 (ASKTD-82): can the separate foreign key script of the Registry run on the database of the sandbox? Read only. This is a step of my review, not a Story stage. Work in the review worktree of this chat, at the head that you reviewed.
+Not ready yet. I ran my own review at cb22f08, also in the development sandbox. Done: the failed publication with its repair, the state in the catalogue, and all tests, your three on the real SQL Server among them. Still to do are the ten items below; they replace what is open from the last review. Each change of code needs a test that fails without it.
 
-Why: your section "Facts on the existing three" says that the database has no foreign key of the Registry at all, and that the present rows pass the eight relationship foreign keys. It did not test the other ones, and the real tests of this pull request ran without any foreign key. I want both answered before a person runs the script.
+1. The two Deposits relationships. Both join on two key pairs, the account key and the snapshot date, as the data contract in pull request 48 says; today they have the account key alone. Their evidence names the contract, without its counts. My approval of pull request 48 confirms both; until then they stay proposed.
 
-Rules
-- Read only. Do not run the script or any part of it, also not in a transaction that you roll back. Change no code, no test, no table and no row. No commit, no push, nothing to GitHub or to Jira. The only file that you write is the review file.
-- Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables. The code of the application loads its settings by itself; you do not.
-- From the database read the catalogue and the Registry tables only. Show no row and no value: only the words all, some or none.
-- Mark each statement verified or inferred. A mistake in a command of your own is corrected and run again, at most three times. A refusal is one line, and you go on.
+2. The data check. It says "agrees" when the keys are unique on each side, even if the two tables share no key. Let it say "cannot tell" when no key matches, and show each answer in a test with made-up rows. In the sandbox few account keys match, and none together with the snapshot date. So "cannot tell" is the right answer there, and it is enough for this pull request. The contract is not out of date; take that sentence out of the description.
 
-Questions
-1. The list. How many foreign keys does the script define at this head, how many of them are in main's version of the script, and which tables do they cover?
-2. Can each one be created? For each: both tables and all columns are there, the types and lengths agree, the columns that it points to have a primary key or a unique constraint, and no present row breaks it. Name each one that fails, and the one at which the script would stop.
-3. The writes. With all foreign keys in place, does every write still work? Read the order of the statements, at this head and on main, in each path that inserts, changes or deletes rows of these tables: the metadata import, the publication, the relationship API and sheet, the repair of an unpublished revision, the migration command, the writes of Recipes, the clean-up of the opt-in tests, and the reset script. Name each place that would fail, with file and line.
-4. Running it. Which schema does the script use, which right does it need that the application does not have, what does it change besides the foreign keys, and what does a second run do? Which statements would take it back?
-5. When. Can a person run this version now, while main does not hold this pull request, or only after the merge? One line with the reason.
+3. The three existing relationships stay out of the Registry. They belong to the old model and not to the three Deposits tables. Take them out of the migration command, with their tests; done when its preview resolves the two Deposits relationships and names nothing else. The old list and the old readers stay as they are until the old Recipes go.
 
-Add a section "The foreign key script" to the review file. Then show me at most 20 lines, plain text, no table: the answers 1 to 5; one line with your verdict, "can run now", "can run after the merge" or "would fail", with the reason; what is new for the author of this pull request, with file and line, or the word nothing; what was refused or failed, or the word nothing. Then stop.
+4. The migration command. A second run changes nothing, also after a relationship has been confirmed; today it ends in a conflict. It runs from the command line with the settings of the application; in the sandbox it stopped before it connected.
+
+5. The sheet. One applied sheet publishes one new Registry version, with all its accepted rows or none. Today each row publishes its own version, and a failure in the middle leaves the earlier rows published.
+
+6. One validation for the API and the sheet, as record 0016 says. Today each has its own copy of the rules.
+
+7. Retired fields. The check for an active field can never fail, because a real field has no such state, and nothing calls the retirement guard. If the metadata import can retire a field, make both work, with a test on real records. If it cannot, take both out.
+
+8. Records 0014 and 0016 ask for review and publication steps for a change through the API. Add my decisions of 28 December 2026, with the label of the others: for a relationship, the right of the relationship author covers the write, the publication and the confirmation; and a relationship that is missing from a later sheet stays until somebody deactivates it. I read the final text before I approve.
+
+9. Merge main into the branch. In the description, list in order the scripts that a person runs on an existing database, with the separate one for the foreign keys.
+
+10. Your tests on the real SQL Server. Two of the three save a relationship between datasets and fields that have no row in the Registry tables. They pass today because the sandbox has no foreign keys; with them they would fail. Let each of the two add its own dataset and field rows first, and at the end delete the relationship, then those rows, by their exact ids. Do not run the foreign key script for this; it runs after the merge.
+
+Your other open points: the data contract needs no new profile for this pull request. The Chat takes its joins from the Registry later, with ASKTD-86.
+
+Tell me here when all ten are pushed, with the commit.
