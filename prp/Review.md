@@ -1,28 +1,37 @@
-Good progress. I ran the pilot test on 30 December at 494c35b, against the SQL Server of the development sandbox. It passed and left no row behind. Items 2, 4 and 8 of my last comment are done. The six points below are left. Each change of behaviour needs a test that fails without it.
+Not ready yet. I checked d7efa57, also in the development sandbox. Both relationships are right, main is merged, all tests pass, and the three tests on the real SQL Server leave no row behind. The six items below are left; the first one is the main work. Each change of code needs a test that fails without it.
 
-1. Filters.
-   - Each of the seven methods applies the filters of its plan to the rows first, before it calculates anything, and each has its own test for that. Today five of them ignore a saved filter and say nothing, so the number is wrong and nobody sees it (plan_sql_builder.py:530).
-   - The operators are three: equal, from (on or after) and to (on or before, the whole last day included). Today only equal exists (recipe_contracts.py:57). From and to work together on one date field.
-   - Add a test that saves this plan and finds every filter and every measure in its SQL: a breakdown with three measures, two of them averages, filtered by from and to on one date field and by equal on the snapshot date.
-   - Add tests that fail when a filter is tied by its name, when the only parameter is used as a fallback, and when a filter with a blank parameter is saved.
+1. The sheet (new in this round). It cannot hold our joins: a row is one key pair (sheet_import.py:143), and two rows for the same two datasets become two relationships (sheet_import.py:173). It also does not know a relationship that exists, so the same sheet twice creates everything twice (repository.py:98). It has to work like this:
+- Rows with the same two datasets form one relationship, one key pair for each row. If one is wrong, or if they differ in anything but the two fields, reject them all and name the rows.
+- A relationship that exists is found by its two datasets, as in the migration command, also one that a failed run has saved. The rows change it; without a difference nothing changes and no version is published. If more than one active relationship fits, reject the rows.
+- A confirmed relationship changes only if the rows name a confirmer, and a deactivated one stays as it is. Report both.
+- The preview says for each relationship: new, changed, unchanged, left alone or rejected.
+- After a failed publication, the sheet still comes in as one version, never one by one (publication_repair.py:31). A second run of the same sheet may do that; the repair command then leaves its rows alone and says so.
+- The rules of the API hold here too, in the one shared function: no key pair twice, the length of the date rule, no confirmer without evidence.
+- The command asks for a name and checks no right, as today. A maintainer runs it on the server.
+Done when a sheet with our two joins, in four rows, creates both in one version where they are missing, changes nothing where they exist, and sets both to confirmed when the rows name a confirmer.
 
-2. Values in the SQL. This point is new. Today a filter value is written into the SQL text (plan_sql_builder.py:485). Bind it if the execution path takes parameters. If it does not, check the value against the type of the field that it filters, refuse one that does not fit, and let sqlglot write it as a literal. Tell me here which of the two you did. A test shows that a value with a quote in it stays a value.
+2. The migration command makes a deactivated relationship active again if its keys differ (deposits_migration.py:360). It should leave that relationship alone and report it.
 
-3. Three kinds of plan are refused on save, with a clear message.
-   - Latest versus previous snapshot with an aggregation other than sum. Today it is saved and fails when the SQL is built (plan_sql_builder.py:242).
-   - Latest versus previous snapshot, or trend, with a field to group by. Today both drop that field and say nothing. The period of the trend is not meant.
-   - Any method with two result columns of the same name. Today only top-N checks this (recipe_contracts.py:291).
+3. Retired fields. The metadata import never retires a field, so both parts go, with their tests: the two checks for an active field (registry_contract.py:687) and the retirement guard that nothing calls (registry_contract.py:792). Main has neither. In the description, take the guard out of the summary and correct the answer to item 7.
 
-4. The pilot test (test_real_sqlserver_asktd84_pilot_parity.py).
-   - When the column of the stored plan is missing, it says so in clear words. Today it shows a bare driver error (line 157).
-   - It fails when the pilot returns more than one row (line 224).
-   - Your test that it fails and does not skip, once it is switched on, catches nothing yet: I put the skip back, and that test was skipped too. It has to fail then.
+4. The records. Decisions 10 and 11 are right, but older sentences still say the opposite. Change them to:
+- Record 0016, line 75, last part: "a Relationship that is created, changed or deactivated through the API is published by the same request, without a separate review step."
+- Record 0016, line 81: "The right of the relationship author and the current endpoint visibility are enforced separately."
+- Record 0016, line 107: take out "or a later reviewed sheet row that names it". A sheet row cannot deactivate.
+- Record 0016, line 139: "The API requires an authenticated, entitled actor. A maintainer runs the import on the server and gives their name."
+- Record 0014, line 71: "The separate groups for authoring, approval and publication stay as they are; a Relationship has one right instead (record 0016, decision 10)."
+- Record 0014, line 120: "A change through the API passes the review and publication steps of the authoring workflow, except a change of a Relationship (record 0016, decision 10)."
 
-5. Top-N. Two tests are missing: a default outside the allowed values, and a blank ranking measure. Both are refused on save.
+5. The description.
+- Take the reset script out of the list. It is no safe no-op: it drops the Registry tables when they are empty.
+- The order for a database as main leaves it: the migration of the confirmation fields, the schema script, the foreign keys, the grants. Only an older database first runs the other four migrations, in the order of your list.
+- Take out "Needs a lead decision" and the line on the old readers under "Blocked tasks". Both are decided: the Chat takes its joins from the Registry with ASKTD-86, and the three old relationships stay out of it.
+- The two relationships wait for my approval of pull request 48 and for no other verifier. After it, the sheet sets them to confirmed; the migration command cannot, as it skips a record that fits (deposits_migration.py:326).
+- The tests have not run with the foreign keys in place. Say so; that run comes after the merge.
+- Add how the sheet works now.
 
-6. Record 0015.
-   - Decision 17: name the three operators, and say that every method applies its filters first.
-   - Decision 18: say that latest versus previous takes sums only and gives current, previous, change and percentage for each measure. Add the three refusals of point 3.
-   - Label these additions "Decided by the lead: On 30 December 2026". The other decisions stay as they are. I read the final text before I approve.
+6. Two tests.
+- The tests on the real SQL Server add their rows before the try block (test_real_sqlserver_relationship_authoring.py:126), so a failure there leaves rows behind. Move that inside.
+- One test holds a real count of the Deposits data (test_deposits_relationship_migration.py:152). Use a made-up number.
 
 Tell me here when all six are pushed, with the commit.
