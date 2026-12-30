@@ -1,18 +1,28 @@
-Pull request 40 (ASKTD-82): seven facts from your re-check of 30 December, before I write to the author. Read only. This is a step of my review, not a Story stage. Work in the review worktree of this chat, at the head that you checked today. If the pull request has a newer head, say so in the first line and stay at the checked one.
+Good progress. I ran the pilot test on 30 December at 494c35b, against the SQL Server of the development sandbox. It passed and left no row behind. Items 2, 4 and 8 of my last comment are done. The six points below are left. Each change of behaviour needs a test that fails without it.
 
-Rules
-- Read the code, git and your review file, nothing else. Connect to no database, run no test and no command of the application, and change no file but the review file. No commit, no push, nothing to GitHub or to Jira. Another review may run in this clone: touch no other worktree.
-- Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables.
-- Roles, not names of persons. No host, server, database name, URL, user or group. No real name of a table or a column of the Deposits data, and no count of it.
-- Mark each statement verified or inferred, and give file and line for each place that you name. A refusal is one line, and you go on.
+1. Filters.
+   - Each of the seven methods applies the filters of its plan to the rows first, before it calculates anything, and each has its own test for that. Today five of them ignore a saved filter and say nothing, so the number is wrong and nobody sees it (plan_sql_builder.py:530).
+   - The operators are three: equal, from (on or after) and to (on or before, the whole last day included). Today only equal exists (recipe_contracts.py:57). From and to work together on one date field.
+   - Add a test that saves this plan and finds every filter and every measure in its SQL: a breakdown with three measures, two of them averages, filtered by from and to on one date field and by equal on the snapshot date.
+   - Add tests that fail when a filter is tied by its name, when the only parameter is used as a fallback, and when a filter with a blank parameter is saved.
 
-Questions
-1. The sheet. a) Can a sheet create a relationship with two key pairs, as our two Deposits relationships have? In one row or in two? What becomes of two rows with the same two datasets and different fields? b) By what does it recognise a relationship that is already published: an id, the two datasets, or the key pairs? Given a row for one of our two published relationships, with evidence and a verifier: does it change that relationship, refuse the row, or make a second one beside it? c) Can a row deactivate a relationship?
-2. Confirming. Does one change through the API set a published, proposed relationship to confirmed, with evidence and a confirmer, and leave the rest as it is? If so, is the gap of your item 1 only that the API takes one relationship at a time? What is the smallest change that lets the migration command confirm both, when the person who runs it names the confirmer?
-3. The rules. For each of these, where is it checked for the API, for the sheet and for the migration command: in the shared function, in a type that all of them use, in a check of its own, or nowhere? An empty key pair; a key pair that is there twice; the date rule; evidence and confirmer of a confirmed relationship; the same dataset at both ends. Then name each wrong input that one of them takes and another refuses, or the word none.
-4. The person. What do the sheet command, the migration command and the repair command ask, check or store about the person who runs them? Does the metadata import command on main do more, the same or less?
-5. The repair. Does it take one revision, or every revision that is not published? Could it publish all of them together in one Registry version, with the function that the sheet uses now, and what would that break?
-6. The places at this head. a) What is left of the check for an active field and of the retirement guard, with their tests, and whether main has any of it. b) Where the migration command makes a deactivated relationship active again. c) The test that holds a count of the Deposits data; do not repeat the count. d) The deleted test that covered the old reader: its name, whether main has it, and whether another test still covers that reader. e) Where the setup of the real SQL Server tests stands before the try block, and whether the ids that it writes are new in every run.
-7. The scripts. Read the guards again: is your order verified, that is the four older migrations, the migration of the confirmation fields, the schema script, the foreign keys, the grants? Give the file names in that order, and say which of them a database in the form of main still needs. Can any database hold relationship rows in the old form: does main have a way to write one?
+2. Values in the SQL. This point is new. Today a filter value is written into the SQL text (plan_sql_builder.py:485). Bind it if the execution path takes parameters. If it does not, check the value against the type of the field that it filters, refuse one that does not fit, and let sqlglot write it as a literal. Tell me here which of the two you did. A test shows that a value with a quote in it stays a value.
 
-Add the answers to your section "Re-check of 30 December" in the review file. Then show me at most 34 lines, plain text, no table: the answers by number, each with its letters; what has to be corrected in your answer of this morning, or the word nothing; what was refused or failed, or the word nothing. Then stop.
+3. Three kinds of plan are refused on save, with a clear message.
+   - Latest versus previous snapshot with an aggregation other than sum. Today it is saved and fails when the SQL is built (plan_sql_builder.py:242).
+   - Latest versus previous snapshot, or trend, with a field to group by. Today both drop that field and say nothing. The period of the trend is not meant.
+   - Any method with two result columns of the same name. Today only top-N checks this (recipe_contracts.py:291).
+
+4. The pilot test (test_real_sqlserver_asktd84_pilot_parity.py).
+   - When the column of the stored plan is missing, it says so in clear words. Today it shows a bare driver error (line 157).
+   - It fails when the pilot returns more than one row (line 224).
+   - Your test that it fails and does not skip, once it is switched on, catches nothing yet: I put the skip back, and that test was skipped too. It has to fail then.
+
+5. Top-N. Two tests are missing: a default outside the allowed values, and a blank ranking measure. Both are refused on save.
+
+6. Record 0015.
+   - Decision 17: name the three operators, and say that every method applies its filters first.
+   - Decision 18: say that latest versus previous takes sums only and gives current, previous, change and percentage for each measure. Add the three refusals of point 3.
+   - Label these additions "Decided by the lead: On 30 December 2026". The other decisions stay as they are. I read the final text before I approve.
+
+Tell me here when all six are pushed, with the commit.
