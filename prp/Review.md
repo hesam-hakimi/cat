@@ -1,21 +1,16 @@
-Not ready yet, but close. I checked 7ef6c3f, also in the development sandbox. The sheet works: our two joins, in four rows, are found unchanged, and with a confirmer both would be confirmed in one version. The six sentences of the records are right, the old checks are gone, the new migration does no harm to main or to pull requests 41 and 46, and the suite passes. Five small points are left. Each change of code needs a test that fails without it.
+I approve this pull request at 71cbbc0.
 
-1. The repair command can take a relationship out of the newest version (publication_repair.py:63). After a failed sheet with two relationships, then a corrected sheet with only one of them, then a repair, the newest version held the one that was left out and no longer the corrected one.
-- It must not publish a row that a sheet has saved, also not the last one of a run. It names the row and says that the sheet has to run again.
-- Nothing that was published in between may get lost: it builds on the newest version, or it stops and says what to do, as record 0014 asks (line 108). The same holds for the second run of a sheet. Test both with another relationship published in between.
+Checked on 31 December in the development sandbox:
+- The pilot test (test_real_sqlserver_asktd84_pilot_parity.py) passed on the SQL Server at this commit: the four values of the new builder match those of the existing pilot. It left no row behind. This is the run that the other review asks for.
+- The suite passes on a merge with main: 1,981 passed, 14 skipped.
+- The two points of my last comment are done, up to one check in a test, named below.
+- I have read decisions 11 to 20 of record 0015 and agree with the text.
 
-2. The sheet says unchanged and publishes nothing when a failed API change has saved the same content but never published it (sheet_import.py:564). Unchanged must mean equal to the published version; a saved change that is not published yet goes out with the sheet. Test our real case too: the sheet that confirms our two joins fails at the publication, and the same sheet runs again.
+Before the merge, on this page only:
+1. Bring the description up to date; it still stands at 06ca43d. Take out the pre-merge status and the seven points that ask for a confirmation: they are decided in record 0015 or done. In what stays, correct three places: the record now has decisions 11 to 20, the branch does not hold the latest main, and the suite result is the one above. Add the final commit and the pilot run. Keep as limits: no joins yet, SQL Server only, and the Chat does not call the builder yet.
+2. Mark the pull request as ready for review. Push nothing more to this branch, also no merge of main: I checked this commit, and it merges with main without conflicts. If the page asks for a push all the same, tell me first.
+3. Ask the other reviewer to look again, with the pilot run above. That review still asks for changes. After that it can be merged.
 
-3. A row with a confirmer and no evidence is still taken, as proposed (binding_validation.py:111). Refuse it in the shared function, so for the API as well.
-
-4. The tests on the real SQL Server. When the second pair of rows fails, the clean-up does not know the ids of the first pair, and its rows stay (test_real_sqlserver_relationship_authoring.py:118). Set all ids before the first write. For that reason I have not run the three tests this time.
-
-5. Record 0016, two sentences that say more than the code does. Change them to:
-- Line 60: "It is created only through the protected Relationship API, a reviewed relationship-sheet import or, for the two Deposits relationships, the migration command; hardcoded join guidance and search-index rows are not authoring paths."
-- Line 71: "Accepted rows retain the run of the import, the person who applied it, and their evidence, without retaining customer data."
-
-In the description, the migration of source_batch_id has its place between the migration of the confirmation fields and the schema script.
-
-Pull request 41 will probably be on main before this one. When it is, merge main into the branch and run the whole suite again.
-
-Tell me here when all five are pushed, with the commit.
+For the second pull request of this Story, together with the joins, not now:
+- Let the test of the saved breakdown (test_plan_sql_builder.py:349) also check the grouping by opening channel. When I took the grouping out, it still passed.
+- Latest versus previous snapshot refuses some plans whose result names are all different, because the check also counts the plain names of the measures, and those are not columns of this result. Refuse only a name that really appears twice in the result.
