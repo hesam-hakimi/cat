@@ -1,31 +1,25 @@
-Jira: a dated review note on one existing Story, ASKTD-84, after the merge of pull request 41: two rules of 30 December and what is left for its second pull request. Nothing else.
+Not ready to merge yet. The set-up is good: the questions, the settings and the separate environment are as I asked. But no answer is scored yet, and the text in the two indexes has to change first. Please do items 1 to 4 before the scoring.
 
-Authorisation: as the lead, I authorise only this change: appending the review note below at the end of the description of ASKTD-84. Do not change the summary, status, sprint, story points, assignee, labels, priority, links or existing description text of any issue, and create no issue. Record this in your ledger with the date. Use the importer and the existing Jira connection with all their safeguards; never display a token, the Jira address or a full URL. Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables.
+### Now
 
-Source: the part of this file between BEGIN SOURCE and END SOURCE. Save it in your folder as a source file and record its hash in the ledger. It is plain ASCII without marks of format. Render the note as the review notes of 30 Dec 2026: appended after the existing text, "Review note" in bold, each line that begins with a hyphen as a bulleted list, and the label at the start of each bullet in bold.
+1. Put both Confluence pages in completely. Now `prepare_corpus.py` takes only the passages that answer the ten questions, for example the four fraud rows and the one quality rule. I estimate about 6 chunks, so with k 8 the vector search gets the whole text for every question, and we cannot see which search finds the right passage.
+   - Make one text file for each page, in the words and the order of the page. Cut out only URLs, code, and names of people and servers. Attribute and column names on the pages can stay.
+   - Add no lines of your own, such as "Savings source system", and call the two status tables what the page calls them. My note of 29 December about these tables was only for the scoring. Questions 1 to 4 test if the search finds that link itself.
+2. Add the other documents that the main page links to, for example the runbooks, the architecture design, the committee presentation and the review checklist. A search test also needs text without the answers.
+   - What I left out on 29 December stays out. If you cannot open a document, go on without it and give the reason in `source-inventory.yaml`, as you did for the data mapping document.
+   - Then count the chunks. With fewer than 30, set k to 4 and max_context_tokens to 1400 for both searches.
+3. Build the plain vector index without the graph steps. Now both indexes run the full GraphRAG build (35 and 41 chat calls), so we cannot compare the cost. My last comment did not say how to avoid this. Set these two entries in the settings of the basic index only. It then needs no chat calls, apart from the connection tests at the start.
+   - `"workflows": ["load_input_documents", "create_base_text_units", "create_final_documents", "generate_text_embeddings"]`
+   - `"embed_text": {"embedding_model_id": "trial_embedding", "names": ["text_unit_text"]}`
+4. Run prompt-tune, both builds and the ten questions with both searches again. Then score the answers yourself with the table in my comment of 29 December.
 
-Before any write
-- This prompt belongs to the chat that appended the review notes of 30 Dec 2026 with the importer. If this chat has no such importer and ledger, build nothing, write nothing and tell me.
-- Check that ASKTD-84 still carries its marker (S2-03) and has no review note of 31 Dec 2026 yet. If it has one, write nothing and tell me.
+### Still open from 29 December
 
-Steps
-1. Prepare everything and save a rendered preview of the note in your folder. On screen, in at most 6 lines: the key and its status now, the first line of the note, the number of bullets, and which review notes the description holds now. Write nothing to Jira before my "go".
-2. After my "go": check the issue again right before you write to it, append the note, read the issue back, and confirm that the old description text is unchanged.
-3. Rerun the four saved planning filters and give their counts before and after.
+5. Refresh test, in a copy of each index folder: change one sentence on one page and keep the file name. Run `graphrag update` and note if it sees the change. Then run `graphrag index` again in that folder, so with its cache, and record the time and the model calls.
+6. The one-page result and decision record 0017: for both searches the scores, the right passages found, build time, model calls and refresh; the number of chunks; each setting that is not the GraphRAG default and why, for example use_lcc false and community level 0; your recommendation and its limits.
+7. The banner on your page: nothing in it is approved yet.
 
-Report in at most 8 lines: the note appended, the filter counts, and anything refused with its error category.
+### Before the merge
 
-BEGIN SOURCE
-
-REVIEW NOTE FOR ASKTD-84 (S2-03)
-
-Review note (31 Dec 2026). Pull request 41 was merged on 31 December: the seven shapes on one dataset. This Story stays open for its second pull request, the joins, after S2-01 (ASKTD-82). Where a line below differs from the text above, the line below counts.
-- The known answer. The opt-in test against the pilot Recipe passed on the SQL Server of the development sandbox on 31 December, at commit 71cbbc0, the last one of pull request 41, and left no row behind.
-- Equal on a date with a time. On a field that holds a date and a time, equal takes the whole day, from its start to before the start of the next day, as from and to do together. Record 0015, decision 17. Decision of 30 December.
-- A field without a data type. A filter on such a field is refused when the SQL is built, not on save. Decision of 30 December.
-- For the second pull request, the confirmation of a relationship. The adapter reads whether a relationship is confirmed from the status that S2-01 (ASKTD-82) stores with it. Today it does not use that status (plan_builder.py:135).
-- For the second pull request, the demo plan. The test of the saved breakdown (test_plan_sql_builder.py:349) also checks the grouping by opening channel. Today it still passes when the grouping is taken out.
-- For the second pull request, the result names. Latest versus previous snapshot refuses some plans whose result names are all different, because the check also counts the plain names of the measures, and those are not columns of this result. It refuses only a name that really appears twice in the result.
-Ref: P84-26, P84-29, P84-36, P84-37.
-
-END SOURCE
+8. Delete `build/test-reports/results.xml`. It is a generated file with a server name in it.
+9. Keep the trial code, its tests and the plan on a separate branch, and name that branch in the result. Main needs only your page, the one-page result and record 0017. Please add no more code or tests than these items need.
