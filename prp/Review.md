@@ -1,42 +1,31 @@
-ASKTD-113, re-check of pull request 50 on my own Windows machine, after the author's fix: show under the same load as in step 2 that the two test files no longer fail, and answer one question on the new start limit of the chart process.
+Jira: a dated review note on one existing Story, ASKTD-84, after the merge of pull request 41: two rules of 30 December and what is left for its second pull request. Nothing else.
 
-This is a step of my review, not a Story stage: no slash command, no gate and no entry in a record.
+Authorisation: as the lead, I authorise only this change: appending the review note below at the end of the description of ASKTD-84. Do not change the summary, status, sprint, story points, assignee, labels, priority, links or existing description text of any issue, and create no issue. Record this in your ledger with the date. Use the importer and the existing Jira connection with all their safeguards; never display a token, the Jira address or a full URL. Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables.
 
-Before anything else
-Find the family of the operating system of the machine where your terminal runs. If it is not Windows, stop, run nothing more and tell me in one line.
+Source: the part of this file between BEGIN SOURCE and END SOURCE. Save it in your folder as a source file and record its hash in the ledger. It is plain ASCII without marks of format. Render the note as the review notes of 30 Dec 2026: appended after the existing text, "Review note" in bold, each line that begins with a hyphen as a bulleted list, and the label at the start of each bullet in bold.
 
-Rules
-- Every folder and worktree that exists now holds work of its own. Change nothing in them, and remove or prune no worktree. The one exception is the worktree of step 2, whose folder name ends in -asktd113-cause.
-- The only changes allowed: the fetch; in that worktree the move to the new head, your own script and probe in an ignored folder, and the trial of check 3, put back at once; and the two files of the report. No commit, no push, no new branch, and nothing to GitHub or Jira.
-- Nothing connects to a database or calls a model, and you do not start the application yourself; what the tests start on their own is fine.
-- Do not open, print or search any environment file (a file whose name starts with .env) in any folder, and do not list or print environment variables. The same holds for a settings file of a package manager.
-- In everything you write: roles, not names of persons. No host, server, URL, e-mail address, user id, token or folder outside the repository, also not inside an error text that you quote.
-- Never bypass a hook. If a command or a hook refuses, try no other route: say in one line what was refused and what it leaves open, and go on. A mistake in a command of your own is no refusal: correct it, at most three times.
-- One test run at a time; only your busy processes run beside it, and each of them also ends by itself after a fixed time. End only processes that you started, each with its whole process tree, as the python of a virtual environment is only a launcher here. Leave none running, and use no subagents.
-- Count failed tests, not exit codes: a note of the coverage plugin about its threshold is no failure.
-- After 90 minutes in all, end the checks and write the report with what you have.
+Before any write
+- This prompt belongs to the chat that appended the review notes of 30 Dec 2026 with the importer. If this chat has no such importer and ledger, build nothing, write nothing and tell me.
+- Check that ASKTD-84 still carries its marker (S2-03) and has no review note of 31 Dec 2026 yet. If it has one, write nothing and tell me.
 
-What is known
-- Step 2, at the head that begins b6fff7c, with four busy processes on four processors: each of three rounds had failures. The report is asktd113-cause.md in the folder asktd-reviews.
-- I have read the change on the page. The three 20-second limits of test_app_service_entrypoints.py are one constant of 120 seconds. In code_sandbox.py the wait for the ready signal is 60 seconds; it was the code limit plus 10. Two chart tests give the code 15 seconds, the slow-code test keeps 1 second, and two new tests use stand-ins for the process and the queue. The document names the right cause. A version line in a deployment file also changed; it may stay.
+Steps
+1. Prepare everything and save a rendered preview of the note in your folder. On screen, in at most 6 lines: the key and its status now, the first line of the note, the number of bullets, and which review notes the description holds now. Write nothing to Jira before my "go".
+2. After my "go": check the issue again right before you write to it, append the note, read the issue back, and confirm that the old description text is unchanged.
+3. Rerun the four saved planning filters and give their counts before and after.
 
-Work
-Fetch the head of pull request 50 and main into references of your own, with an empty --refmap, so that no remote branch of this clone moves. The head should begin 02e3c1f; if it does not, say in one line what changed since. If the worktree of step 2 has a changed tracked file, stop and tell me; else move it to the head. Use the environment of step 2, if the requirement files did not change. The application has to be imported from the files of this worktree.
+Report in at most 8 lines: the note appended, the filter counts, and anything refused with its error category.
 
-Check, and mark each statement verified or inferred
-1. The change. Does it hold anything that my list above does not name? Does the message of a commit give the reason for each raised limit? Does main merge without a conflict, by a merge that touches no working copy?
-2. A chart process that dies during its start. Read the code: is the ready signal also sent when an import fails, or when the process ends before it is ready? Then a probe: let the process end at once without the signal, call run_viz_code with a code limit of 5 seconds, and measure how long the caller waits and what it gets, once with the old code_sandbox.py and once with the new one. Then read the callers in the application: how often can one question of a user call run_viz_code, and does a shorter limit stand above it?
-3. The new tests. With code_sandbox.py as it is at main, do both new tests fail? Put the file back at once.
-4. The same load as in step 2: the script of step 2, or the same again if it is gone. It binds itself and all that it starts to four processors, lets a child process confirm that, and starts four busy processes there. It runs the two files, each round in a new process, until at least three complete rounds and 15 minutes are reached. Then two rounds with twelve busy processes. A round of more than 8 minutes hangs: end it and count it as failed.
-5. The full suite once beside four busy processes, without a retry. Run each failed test once more alone and say so; that does not turn the run into a passed one.
-Keep of each failure in the two files the test, the error text and the time against the limit.
+BEGIN SOURCE
 
-Report
-Add a section "Re-check" at the end of asktd113-cause.md: the date, the heads, the answer to each check and the error texts.
-Write asktd113-comment-recheck.md beside it, a draft that I can post on pull request 50. First person, to the author, short sentences and plain words, no salutation, nothing about the review beyond the runs on Windows and their load. First line: "Ready to merge" or "Ready to merge after these points". Then one line on what is right. Then, only for what is open, a numbered list:
-- Always: the description of the pull request still tells the old state (the queue race as the cause, no code changed, one document added). It has to name the cause, the changed files, the tested commit and the three runs of now.
-- If check 2 shows that a dead process makes the caller wait the full 60 seconds: the wait ends as soon as the process is dead, a living process keeps its 60 seconds, and a test without a busy machine shows it.
-- A failure of the two files in the rounds with four busy processes or in the full suite, with its cause.
-A failure only with twelve busy processes is a question for me and not for the author. At most 14 lines.
+REVIEW NOTE FOR ASKTD-84 (S2-03)
 
-On screen, at most 22 lines, plain text, no table: the head and main; check 1; check 2 in three lines (the signal, the waits old and new, the callers); check 3; check 4, one line for each round; check 5, with each failure; the points of the comment, one line each; git status --short of the worktree; what was refused, or the word nothing; and one verdict, "Safe to merge", "Safe to merge after the points" or "Do not merge yet", with the reason. Then stop. The worktree stays.
+Review note (31 Dec 2026). Pull request 41 was merged on 31 December: the seven shapes on one dataset. This Story stays open for its second pull request, the joins, after S2-01 (ASKTD-82). Where a line below differs from the text above, the line below counts.
+- The known answer. The opt-in test against the pilot Recipe passed on the SQL Server of the development sandbox on 31 December, at commit 71cbbc0, the last one of pull request 41, and left no row behind.
+- Equal on a date with a time. On a field that holds a date and a time, equal takes the whole day, from its start to before the start of the next day, as from and to do together. Record 0015, decision 17. Decision of 30 December.
+- A field without a data type. A filter on such a field is refused when the SQL is built, not on save. Decision of 30 December.
+- For the second pull request, the confirmation of a relationship. The adapter reads whether a relationship is confirmed from the status that S2-01 (ASKTD-82) stores with it. Today it does not use that status (plan_builder.py:135).
+- For the second pull request, the demo plan. The test of the saved breakdown (test_plan_sql_builder.py:349) also checks the grouping by opening channel. Today it still passes when the grouping is taken out.
+- For the second pull request, the result names. Latest versus previous snapshot refuses some plans whose result names are all different, because the check also counts the plain names of the measures, and those are not columns of this result. It refuses only a name that really appears twice in the result.
+Ref: P84-26, P84-29, P84-36, P84-37.
+
+END SOURCE
