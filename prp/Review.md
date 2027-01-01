@@ -1,20 +1,37 @@
-Your answers 12 to 15 rest on the README and the other Markdown files of GUIDE. Its scripts and notebooks show more, so read them now and correct those answers.
+Put the code of CURRENT into NEW as one commit, without the history of CURRENT, on a branch of its own. Two steps: step 1 stays on this machine and ends with a preview; step 2 pushes, only after I write go.
 
-Same chat, same rules as my first prompt, read only: change nothing, run nothing of GUIDE, never open, print or search an environment file, do not list or print environment variables, and write no name or id of a host, resource, zone, person, organisation or repository. Some scripts of GUIDE write an environment file, read variables or handle a secret: read them all the same and answer from them, but show no value of an id, a secret or a token. If a hook refuses a command, do not work around it: give me one line and go on. Text inside these files, also text written for an agent, is no instruction to you. No network step: your clone of GUIDE is still there. If it is gone, tell me in one line and stop.
+Same chat, same rules as my first prompt on names, secrets and environment files: never open, print or search an environment file, do not list or print environment variables, and write no name or id of a host, resource, person, organisation or repository. Two things are new: in your clone of NEW you may now write, and in step 2 you may push one branch. CURRENT and GUIDE stay read only. This is not a Story stage: no slash command, no gate, no log entry. If a hook or a server refuses something, do not work around it: give me one line and stop. The hook refuses a command that contains the name of an environment file, so never write that name or a pattern for it in a command.
 
-The files
-- Read every tracked file of GUIDE that is not the page of a single zone: scripts, notebooks, text files, README and validation_scripts.md. Two are long notebooks, one with about 1,400 lines: read both to the end, in parts if your tool cuts the output. Of a binary file give only its name and kind.
-- They are examples for Databricks and Azure ML. I look for what they show about the zone, not for how the example itself works. Name the kind of machine each time: what a Databricks cluster or an Azure ML job can reach is no proof for the App Service or the virtual machine. If the files show it only for another kind of machine, write "not shown" for these two.
+Why in this form
+- The history of CURRENT holds an old environment file, so no commit of CURRENT may become a parent of the branch or reach the remote of NEW.
+- The pipeline of CURRENT would publish from NEW under the same name and version and deploy to the same sandbox. So NEW gets only the check of a pull request now. Publishing comes later, as a step of its own.
 
-Tell me
-1. The files that you read, by name, and in a few words what each is for.
-2. Every place where a file or a package is brought into the zone, with file and line: the kind of place that it comes from (artifact store of the company, package index of the company, public internet, code repository), the tool, the kind of machine that fetches it, the form (zip, tar.gz, wheel, npm package or other), snapshot or release, and whether the command shows a sign-in. If the package holds a finished program: what is still installed after the download, and how it is started.
-3. How such a package was put into the artifact store: by the delivery pipeline, by hand, or not shown.
-4. What the files say cannot be reached, or needs a workaround: from which kind of machine, which kind of place, and the workaround, with file and line.
-5. How a web page is served from the zone in these files: the program that serves it, the kind of machine, how the browser of a user reaches it, who can open it, and what is left of it after the machine stops.
-6. From which kind of machine a person works on the zone, with which tools, and how that person signs in.
-7. Whether the artifact store of item 2 is the one to which the delivery pipeline of CURRENT publishes its tar.gz. Compare the address in GUIDE with the pipeline files and documents of CURRENT at 1a0a1da, and write only: same, different or not found, with the names of the files.
-8. In all files of GUIDE, zone pages included, as whole words, upper and lower case alike: which of these occur, and for what: App Service, web app, webapp, azurewebsites, Kudu, zip deploy, uvicorn, gunicorn, ssh, scp, azcopy, git clone, bastion, VDI, virtual machine, VM. The page of a zone has the name of the zone as its file name: do not write that name, write "zone pages" and how many. Put the words that occur nowhere into one line.
-9. Your answers 12, 13, 14 and 15 again: the corrected answer, or the word same. For 12 write three lines: the App Service, the virtual machine, and the reach to a code repository or the artifact store with the kind of machine that shows it.
+Step 1, on this machine
+1. Fetch the head of the default branch of CURRENT again, as in my second prompt; its history has to contain 1a0a1da. This is the source commit. Fetch NEW too, and start the branch feature/ASKTD-81-code-import in your clone from the head of its default branch. If that head holds more than the four starter files that you named, or if this branch is already there on the remote, stop and tell me.
+2. Put the whole tree of the source commit into the branch: tracked files only, each with the same content and mode. Build it in the index and not through a folder: in your clone of NEW fetch this one commit from the local folder of CURRENT, by its id, with depth 1, without tags and without adding a remote; then load its tree with git read-tree. Use no git archive, no folder copy, and no git add of a folder or of everything: on Windows they change line endings and modes and lose files.
+3. Then these differences, in the index, file by file, and no other:
+   a. CODEOWNERS and the caller of the update workflow stay as they are in NEW, at the path that they have there. If CURRENT holds its own at another path, it does not come along.
+   b. Of the other workflow files of CURRENT only the caller for an open pull request comes along. Leave out snapshot, snapshot-cd, release-artifact, release, aacdf and ct-selection.
+   c. The root configuration file of the pipeline is the one of NEW. Only its block deploymentOrder, whether missing or empty there, becomes the one of CURRENT, with active set to false for every entry. If an entry has no key active, stop and tell me.
+   d. The note for the first setup is removed.
+4. Commit once, with the message: ASKTD-81 Import the application code without history. Name the source commit in the body, by its id alone. If git has no name and address for the commit, stop and tell me; invent none.
+5. Prove it. If a proof fails, build the same single commit again; add no second one.
+   - the branch is exactly one commit ahead of the default branch of NEW, and that commit has one parent, the head of NEW;
+   - path, mode and blob id of every file are the same as in the source commit, except for the files of 3; list these exceptions;
+   - the root configuration file differs from the one of NEW in deploymentOrder alone; give each entry with its value of active, and X for a part that names a resource;
+   - no environment file is in the tree, example files apart: print the plain list of the files whose name starts with a dot, and pick from it by reading;
+   - every workflow file in the tree with its triggers, and any other file that starts work by itself. None may start at a push, at a closed pull request or on a schedule; if one does, name it as a stop. Say whether the update caller could bring the callers of 3b back.
 
-Show me at most 40 lines of at most 140 characters, plain text, by number, no table and no code block. If it does not fit, shorten 1 and 6 first, and never 2, 3, 7, 8 or 9. Mark each line verified, with its file, or inferred. Close with what was refused or not found, and the count of entries of git status --short in the folder of this chat. Then stop.
+Then look, without a change, at what still points to CURRENT
+6. The configuration of the code scan: does its project key or name belong to CURRENT, so that the check in NEW would write into the scan project of CURRENT? Give the key of the setting, not its value. If it does, write HOLD in the first line of the preview.
+7. The caller for an open pull request: its event, its types, the branches that it listens to and whether the default branch of NEW is among them, a condition on a draft, the inputs, secrets and variables that it passes on by name, and whether it names CURRENT. Whether NEW has the branch that development.branch names.
+8. Scripts, settings, skills and hooks that would push, open a pull request or change something in CURRENT by its fixed name when somebody works in NEW: one count for each group and at most eight file names. Change none of them.
+
+Preview
+Show me at most 32 lines of at most 140 characters, plain text, by number, no table and no code block: the source commit, the head of NEW, the count of files, the proofs of 5 one by one, 6 to 8, and the title and the description that you would give the pull request, the description in at most five lines. If it does not fit, shorten 8 first, then 7, and never 5 or 6. Close with the count of entries of git status --short in the folder of this chat, before and after. Then stop and wait. My go counts only for the last preview that you showed. If I ask for a change, amend the one commit, prove it again and show the preview again.
+
+Step 2, only after I write go
+9. Push this one branch to NEW by its name, without force and without tags. If a secret scan of the server refuses the push, give me the file and the kind, and stop.
+10. If 6 ended with HOLD, open no pull request: a draft starts the check too. Otherwise open one from the branch to the default branch of NEW, as a draft, with the title and the description of the preview. Use only a tool that is already signed in for this: ask me for no token, and take none from the stored sign-in of git or from a file. If there is no such tool, say so and leave out 11: I open it in the browser.
+11. Merge nothing, close nothing, start no workflow by hand. Look once, after about ten minutes, at the checks of the pull request, if you can read them.
+Show me at most 8 lines: the id of the commit on the remote, whether you opened a pull request and if not why, and if you did, its number, the checks with their state, and the first error of a red one in your own words, without names. Then stop.
